@@ -3,6 +3,7 @@ const { Client } = require('pg');
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  // Permitir somente requisicoes GET
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
 
@@ -12,6 +13,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  // Verificar se a conexao com o Neon esta configurada
   if (!process.env.DATABASE_URL) {
     return res.status(503).json({
       ok: false,
@@ -28,10 +30,29 @@ module.exports = async function handler(req, res) {
   });
 
   try {
+    // Conectar ao Neon PostgreSQL
     await client.connect();
 
-    await client.query('SELECT 1');
+    // Identificar o banco e o usuario da conexao
+    const resultado = await client.query(`
+      SELECT
+        current_database() AS banco,
+        current_user AS usuario_atual,
+        session_user AS usuario_conexao,
+        current_setting('role') AS papel_ativo
+    `);
 
+    const identidade = resultado.rows[0];
+
+    // Registrar informacoes somente nos logs da Vercel
+    console.log('PROVIA DB Health - Identidade da conexao:', {
+      banco: identidade.banco,
+      usuario_atual: identidade.usuario_atual,
+      usuario_conexao: identidade.usuario_conexao,
+      papel_ativo: identidade.papel_ativo
+    });
+
+    // Resposta publica sem expor dados internos
     return res.status(200).json({
       ok: true,
       sistema: 'PROVIA',
@@ -40,6 +61,7 @@ module.exports = async function handler(req, res) {
     });
 
   } catch (error) {
+    // Nao divulgar detalhes internos da conexao
     console.error('PROVIA DB Health: falha de conexao');
 
     return res.status(503).json({
@@ -50,6 +72,7 @@ module.exports = async function handler(req, res) {
     });
 
   } finally {
+    // Encerrar a conexao
     await client.end().catch(() => {});
   }
 };

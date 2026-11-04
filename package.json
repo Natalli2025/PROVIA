@@ -1,9 +1,12 @@
+
 {
   "name": "provia",
   "version": "0.3.3",
   "private": true,
   "description": "PROVIA REV.33 - API REST",
   "dependencies": {
-    "pg": "^8.13.1"
+    "pg": "^8.13.1",
+    "jose": "^5.10.0"
   }
 }
+

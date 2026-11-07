@@ -5,7 +5,7 @@
   "private": true,
   "description": "PROVIA REV.33 - API REST",
   "scripts": {
-    "build": "esbuild src/auth/neon-auth.js --bundle --format=iife --platform=browser --outfile=public/js/neon-auth.bundle.js"
+    "build": "esbuild src/auth/neon-auth.js --bundle --format=iife --platform=browser --outfile=js/neon-auth.bundle.js"
   },
   "dependencies": {
     "pg": "^8.13.1",

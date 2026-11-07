@@ -2072,5 +2072,16 @@ function cc278Toggle(pid){if(st.role!=='instituicao')return;const p=cc278List().
 function cc278Upload(ev){const f=ev.target.files?.[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>3e6)return toast('Envie PNG, JPG ou WebP de até 3 MB.');const reader=new FileReader();reader.onload=()=>{cc278.asset=reader.result;cc278.currentImage='';const url=document.querySelector('#cc278-form input[name=image]');if(url)url.value='';cc279Preview();toast('Arte carregada na pré-visualização. Salve para registrar.')};reader.readAsDataURL(f)}
 function cc278Save(ev){ev.preventDefault();if(st.role!=='instituicao')return;const form=ev.target,fields=Object.fromEntries(new FormData(form));const action=ev.submitter?.value||'Rascunho';if(fields.end<fields.start)return toast('A data final não pode ser anterior à inicial.');const arr=cc278List(),existing=arr.find(p=>p.id===cc278.editing),p=existing||{id:id('PUB'),actor:user()?.name||st.user,at:new Date().toLocaleString('pt-BR')};const old={...p};Object.assign(p,fields,{status:action,template:cc278.template,design:{...cc278.design}});if(cc278.asset)p.image=cc278.asset;else if(fields.image)p.image=fields.image;else if(cc278.currentImage)p.image=cc278.currentImage;else p.image='';if(!existing)arr.unshift(p);try{audit('Central de Comunicação: '+(existing?'edição':'cadastro')+' '+action,p.id);save()}catch(err){if(existing)Object.assign(p,old);else arr.splice(arr.indexOf(p),1);return toast('Não foi possível armazenar. Reduza a imagem anexada.')}cc278.editing=null;cc278.asset=null;cc278.mode='lista';cc278Refresh();toast(action==='Publicada'?'Publicação registrada. Exibição condicionada ao período e público.':'Rascunho salvo.')}
 </script>
+
 <script src="/js/neon-auth.bundle.js"></script>
+<script>
+window.addEventListener('load', function () {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get('auth') === 'reset-password') {
+    auth('reset-password');
+  }
+});
+</script>
 </body></html>
+

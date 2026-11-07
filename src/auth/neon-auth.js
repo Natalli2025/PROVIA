@@ -1,20 +1,17 @@
 
 /**
- * PROVIA REV.33
- * Módulo de autenticação institucional
- *
- * Integração planejada:
+ * PROVIA REV.33 — Autenticação institucional
  * Neon Managed Better Auth
  *
- * Ambiente: develop-rev33
- * Status: preparação do módulo
- *
- * A autenticação real será implementada
- * e testada nas próximas etapas.
+ * Módulo preparatório.
+ * O SDK será conectado em etapa posterior.
  */
+
+const PROVIA_AUTH_URL =
+  "https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth";
 
 const PROVIA_AUTH_CONFIG = Object.freeze({
   provider: "Neon Managed Better Auth",
   mode: "institutional",
-  status: "pending"
+  status: "configuration-ready"
 });

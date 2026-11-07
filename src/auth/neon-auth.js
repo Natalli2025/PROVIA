@@ -1,6 +1,7 @@
 
 import { createAuthClient } from "@neon/auth";
 
+// PROVIA REV.33 — Integração Neon Managed Auth
 const PROVIA_AUTH_URL =
   "https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth";
 
@@ -10,6 +11,7 @@ const authClient = createAuthClient(PROVIA_AUTH_URL, {
   }
 });
 
+// Autenticação por e-mail e senha
 async function proviaAuthLogin(email, password) {
   const result = await authClient.signIn.email({
     email,
@@ -25,6 +27,7 @@ async function proviaAuthLogin(email, password) {
   return result.data;
 }
 
+// Consulta da sessão autenticada
 async function proviaAuthSession() {
   const result = await authClient.getSession();
 
@@ -37,6 +40,7 @@ async function proviaAuthSession() {
   return result.data;
 }
 
+// Obtenção do token de autenticação
 async function proviaAuthToken() {
   const result = await authClient.token();
 
@@ -49,6 +53,7 @@ async function proviaAuthToken() {
   return result.data?.token || null;
 }
 
+// Encerramento da sessão
 async function proviaAuthLogout() {
   const result = await authClient.signOut();
 
@@ -82,11 +87,39 @@ async function proviaAuthSolicitarRecuperacao(email) {
   return true;
 }
 
+// API-21 — Redefinição de senha com token
+async function proviaAuthRedefinirSenha(token, newPassword) {
+  if (typeof token !== "string" || !token.trim()) {
+    throw new Error("Token de recuperação não informado.");
+  }
+
+  if (typeof newPassword !== "string" || newPassword.length < 8) {
+    throw new Error(
+      "A nova senha deve ter pelo menos 8 caracteres."
+    );
+  }
+
+  const result = await authClient.resetPassword({
+    token: token.trim(),
+    newPassword
+  });
+
+  if (result.error) {
+    throw new Error(
+      result.error.message ||
+      "Não foi possível redefinir a senha."
+    );
+  }
+
+  return true;
+}
+
 // Interface pública de autenticação da PROVIA
 window.PROVIA_NEON_AUTH = Object.freeze({
   login: proviaAuthLogin,
   session: proviaAuthSession,
   token: proviaAuthToken,
   logout: proviaAuthLogout,
-  solicitarRecuperacao: proviaAuthSolicitarRecuperacao
+  solicitarRecuperacao: proviaAuthSolicitarRecuperacao,
+  redefinirSenha: proviaAuthRedefinirSenha
 });

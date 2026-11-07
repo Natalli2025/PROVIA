@@ -6,7 +6,9 @@
   "description": "PROVIA REV.33 - API REST",
   "dependencies": {
     "pg": "^8.13.1",
-    "jose": "^5.10.0"
+    "jose": "^5.10.0",
+    "@neon/auth": "latest"
   }
 }
+
 

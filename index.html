@@ -1167,7 +1167,32 @@ const MENU={solicitante:['Painel','Minhas demandas','Mensagens','Devolutivas'],t
 const USERS=[{id:'inst',name:'Secretaria Acadêmica',email:'instituicao@demo.provia',role:'instituicao',course:''},{id:'tri',name:'Analista PROVIA',email:'triagem@demo.provia',role:'triagem',course:''},{id:'coord',name:'Mariana Costa',email:'coordenador@demo.provia',role:'coordenador',course:'Engenharia de Software'},{id:'prof',name:'Paulo Andrade',email:'professor@demo.provia',role:'professor',course:'Engenharia de Software'},{id:'prof2',name:'Helena Martins',email:'helena@demo.provia',role:'professor',course:'Administração'},{id:'aluno',name:'Ana Ribeiro',email:'aluno@demo.provia',role:'aluno',course:'Engenharia de Software'},{id:'aluno2',name:'Lucas Souza',email:'lucas@demo.provia',role:'aluno',course:'Engenharia de Software'},{id:'sol',name:'Representante da Indústria',email:'solicitante@demo.provia',role:'solicitante',course:''},{id:'integ',name:'Coordenação de Integração',email:'integracao@demo.provia',role:'integracao',course:''}];
 const STORAGE='provia_rev19_homologacao_demo';
 function defaults(){return {users:USERS,courses:COURSE.map(name=>({name,active:true})),demands:SCENARIOS.map((x,i)=>({...x,status:i===0?'Encaminhada ao coordenador':i===1?'Recebida':i===2?'Em análise':'Aguardando complementação',triageApproved:i===0,triageApproval:i===0?{actor:'Registro demonstrativo anterior',at:'14/10/2026',reason:'Demanda previamente vinculada ao projeto acadêmico PROJ-001; situação legada identificada.'}:null,version:1,requester:'sol',created:'14/10/2026'})),projects:[{id:'PROJ-001',demand:'EMP-001',course:'Engenharia de Software',coordinator:'coord',status:'Em execução',professor:'prof'}],invites:[{id:'CONV-001',project:'PROJ-001',professor:'prof',status:'Aceito'}],opportunities:[{id:'OP-001',project:'PROJ-001',professor:'prof',title:'Equipe de Engenharia de Software',seats:3,status:'Publicada'}],applications:[{id:'INS-001',opportunity:'OP-001',student:'aluno',status:'Selecionado'},{id:'INS-002',opportunity:'OP-001',student:'aluno2',status:'Selecionado'}],calendar:[{id:'CAL-001',title:'Período acadêmico demonstrativo',start:'2026-10-01',end:'2026-12-20',kind:'Período letivo'},{id:'CAL-002',title:'Prazo para registro de notas',start:'2026-12-01',end:'2026-12-20',kind:'Registro'}],activities:[{id:'ATV-001',project:'PROJ-001',professor:'prof',title:'Levantamento de requisitos',instructions:'Mapear atores, requisitos funcionais e não funcionais, com fontes e critérios verificáveis.',deadline:'2026-11-05',max:10,status:'Publicada'}],works:[],submissions:[],reviews:[],gradeRecords:[],materials:[{id:'MAT-001',project:'PROJ-001',professor:'prof',title:'Guia de levantamento de requisitos',description:'Referência metodológica disponibilizada pelo orientador.',access:'Projeto',url:''}],orientations:[{id:'ORI-001',project:'PROJ-001',professor:'prof',text:'Identifiquem requisitos e registrem evidências antes de modelar a solução.',date:'14/10/2026'}],messages:[],conflicts:[{id:'PEN-001',demand:'ONG-001',title:'Divergência de unidades recebidas e distribuídas',description:'Software: 500; contabilidade: 480; distribuição: 470. Exige reconciliação.',status:'Aberta'}],meetings:[],dossiers:[],feedback:[],events:[],institutions:[{id:'INST-001',name:'Instituição Demonstrativa PROVIA'}]}}
-let data;try{data=JSON.parse(localStorage.getItem(STORAGE))||defaults()}catch(e){data=defaults()}let st={page:'home',role:'instituicao',section:'Painel',user:'inst',selected:'EMP-001',course:'Engenharia de Software',tool:'Editor de requisitos'};
+let data;
+
+try {
+    data = JSON.parse(localStorage.getItem(STORAGE) || 'null') || defaults();
+} catch (e) {
+    data = defaults();
+}
+
+// PROVIA REV.33 — Estado original da aplicação demonstrativa
+let st = {
+    page: 'home',
+    role: 'instituicao',
+    section: 'Painel',
+    user: 'inst',
+    selected: 'EMP-001',
+    course: 'Engenharia de Software',
+    tool: 'Editor de requisitos'
+};
+
+// PROVIA REV.33 — Estado da autenticação real
+let proviaAuthState = {
+    autenticado: false,
+    admin_global: false,
+    perfis_academicos: []
+};
+
 
 // REV.23 — Identidades acadêmicas de demonstração, preservando dados já existentes.
 const REV23_NAMES={'Administração':['Carlos Menezes','Beatriz Lima','Júlia Fernandes','Pedro Oliveira'], 'Gestão de Recursos Humanos':['Fernanda Rocha','Luciana Alves','Camila Martins','Rafael Santos'], 'Gestão Financeira':['Ricardo Nunes','Patrícia Gomes','Letícia Costa','Bruno Vieira'], 'Ciências Contábeis':['Daniel Freitas','Márcia Ribeiro','Renata Souza','Felipe Barros'], 'Engenharia de Software':['Mariana Costa','Paulo Andrade','Ana Ribeiro','Lucas Souza']};
@@ -1319,33 +1344,90 @@ if(view==='entrar')content+=`<div class="pv30-auth-shortcut"><span>Apresentou um
 modal(`<div class="provia-auth-shell"><div class="provia-auth-banner"><div class="provia-auth-mark provia-auth-institution-logo" role="img" aria-label="Logomarca da instituição"><img src="${loginLogo}" alt="Logomarca da instituição" onerror="this.style.display='none'"></div><span class="provia-auth-brand-separator" aria-hidden="true"></span><div><div class="provia-auth-eyebrow">PORTAL ACADÊMICO</div><h2>${heading}</h2><p>${subtitle}</p></div></div><div class="provia-auth-main"><div class="provia-auth-content"><div class="provia-auth-left">${tabs}${content}</div><aside class="provia-auth-aside"><div class="provia-auth-aside-icon">🎓</div><h3>Acesso ao seu ambiente acadêmico</h3><p>Participe de projetos reais, conecte-se com professores, colegas e a comunidade.</p><ul><li>Oportunidades de projetos</li><li>Acompanhamento de atividades</li><li>Comunicação com professores e coordenação</li></ul></aside></div><div class="provia-auth-demo"><div class="provia-auth-demo-icon">▣</div><div class="provia-auth-demo-copy"><strong>Ambiente de demonstração</strong><span>Conheça as salas e os perfis da PROVIA com contas fictícias, sem precisar de senha.</span></div><button type="button" class="btn ghost provia-auth-demo-btn" onclick="login()">Explorar demonstração →</button></div></div></div>`);
 }
 
+
 async function proviaLoginReal(ev) {
     ev.preventDefault();
 
     const form = ev.currentTarget;
     const email = form.querySelector('[name="email"]')?.value.trim();
     const password = form.querySelector('[name="password"]')?.value;
+    const botao = form.querySelector('button[type="submit"]');
 
     if (!email || !password) {
         toast('Informe seu e-mail e sua senha.');
         return;
     }
 
+    if (botao) botao.disabled = true;
+
     try {
-        if (!window.PROVIA_NEON_AUTH?.login) {
+        if (
+            typeof window.PROVIA_NEON_AUTH?.login !== 'function' ||
+            typeof window.PROVIA_NEON_AUTH?.token !== 'function'
+        ) {
             throw new Error('Serviço de autenticação indisponível.');
         }
 
+        // 1. Autenticação real
         await window.PROVIA_NEON_AUTH.login(email, password);
 
+        // 2. Recuperar token da sessão
+        const token = await window.PROVIA_NEON_AUTH.token();
+
+        if (!token) {
+            throw new Error('Não foi possível obter a sessão autenticada.');
+        }
+
+        // 3. Consultar permissões reais no servidor
+        const resposta = await fetch('/api/me', {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            cache: 'no-store'
+        });
+
+        if (!resposta.ok) {
+            throw new Error('Não foi possível validar as permissões do usuário.');
+        }
+
+        const perfil = await resposta.json();
+
+        if (!perfil.ok || !perfil.autenticado) {
+            throw new Error('Sessão não reconhecida pelo servidor.');
+        }
+
+        // 4. Atualizar o estado visual da autenticação
+        proviaAuthState = {
+            autenticado: true,
+            admin_global: perfil.admin_global === true,
+            perfis_academicos: Array.isArray(perfil.perfis_academicos)
+                ? perfil.perfis_academicos
+                : []
+        };
+
+        // 5. Encerrar o formulário e atualizar a interface
         closeModal();
         render();
+
         toast('Autenticação realizada com sucesso.');
 
     } catch (error) {
+        proviaAuthState = {
+            autenticado: false,
+            admin_global: false,
+            perfis_academicos: []
+        };
+
         toast(error.message || 'Não foi possível realizar o login.');
+
+    } finally {
+        if (botao?.isConnected) {
+            botao.disabled = false;
+        }
     }
 }
+
 
    function demoLogin(ev)
 {
@@ -1387,7 +1469,179 @@ function saveInstitutionLogo(ev){
  };reader.readAsDataURL(f);
 }
 function removeInstitutionLogo(){if(st.role!=='instituicao')return toast('Acesso restrito à instituição.');localStorage.removeItem('provia_demo_institution_logo');closeModal();render()}
-function header(){const identity=data.institutionSettings||{};const logo=instLogo();return `<header class="top provia-public-header"><div class="topin provia-header-inner"><button class="provia-partner" type="button" onclick="go('home')" aria-label="Ir ao início"><span class="provia-partner-logo">${logo?`<img src="${logo}" alt="Logo da instituição parceira" onerror="this.style.display='none'">`:`<strong>${e(identity.name||'UniSales')}</strong>`}</span></button><nav class="nav provia-nav" aria-label="Navegação principal"><button class="${st.page==='home'?'active':''}" onclick="go('home')">Início</button><button class="${st.page==='ideas'?'active':''}" onclick="go('ideas')">Apresentar ideia</button><button class="${st.page==='showcase'?'active':''}" onclick="go('showcase')">Vitrine</button></nav><button class="btn provia-login" onclick="auth()">Entrar / Cadastrar</button></div></header>`}
+
+function header() {
+    const identity = data.institutionSettings || {};
+    const logo = instLogo();
+
+    const autenticado = proviaAuthState.autenticado === true;
+    const adminGlobal = autenticado &&
+        proviaAuthState.admin_global === true;
+
+    const possuiPerfil = autenticado &&
+        proviaAuthState.perfis_academicos.length > 0;
+
+    let botaoAcesso = `
+        <button class="btn provia-login" onclick="auth()">
+            Entrar / Cadastrar
+        </button>
+    `;
+
+    if (adminGlobal) {
+        botaoAcesso = `
+            <button class="btn provia-login"
+                    onclick="proviaAbrirAreaAutenticada()">
+                Administração Global
+            </button>
+        `;
+    } else if (possuiPerfil) {
+        botaoAcesso = `
+            <button class="btn provia-login"
+                    onclick="proviaAbrirAreaAutenticada()">
+                Minha Área
+            </button>
+        `;
+    } else if (autenticado) {
+        botaoAcesso = `
+            <button class="btn provia-login" disabled>
+                Aguardando vínculo institucional
+            </button>
+        `;
+    }
+
+    return `
+        <header class="top provia-public-header">
+            <div class="topin provia-header-inner">
+
+                <button class="provia-partner"
+                        type="button"
+                        onclick="go('home')"
+                        aria-label="Ir ao início">
+
+                    <span class="provia-partner-logo">
+                        ${logo
+                            ? `<img src="${logo}"
+                                    alt="Logo da instituição parceira"
+                                    onerror="this.style.display='none'">`
+                            : `<strong>${e(identity.name || 'UniSales')}</strong>`
+                        }
+                    </span>
+                </button>
+
+                <nav class="nav provia-nav"
+                     aria-label="Navegação principal">
+
+                    <button class="${st.page === 'home' ? 'active' : ''}"
+                            onclick="go('home')">
+                        Início
+                    </button>
+
+                    <button class="${st.page === 'ideas' ? 'active' : ''}"
+                            onclick="go('ideas')">
+                        Apresentar ideia
+                    </button>
+
+                    <button class="${st.page === 'showcase' ? 'active' : ''}"
+                            onclick="go('showcase')">
+                        Vitrine
+                    </button>
+
+                </nav>
+
+                ${botaoAcesso}
+
+            </div>
+        </header>
+    `;
+} 
+
+
+async function proviaAbrirAreaAutenticada() {
+    if (!proviaAuthState.autenticado) {
+        auth('entrar');
+        return;
+    }
+
+    try {
+        const token = await window.PROVIA_NEON_AUTH?.token();
+
+        if (!token) {
+            throw new Error('Sessão expirada. Entre novamente.');
+        }
+
+        const resposta = await fetch('/api/me', {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            cache: 'no-store'
+        });
+
+        if (!resposta.ok) {
+            throw new Error('Não foi possível validar o acesso.');
+        }
+
+        const perfil = await resposta.json();
+
+        if (!perfil.ok || !perfil.autenticado) {
+            throw new Error('Sessão não reconhecida.');
+        }
+
+        proviaAuthState = {
+            autenticado: true,
+            admin_global: perfil.admin_global === true,
+            perfis_academicos: Array.isArray(perfil.perfis_academicos)
+                ? perfil.perfis_academicos
+                : []
+        };
+
+        if (proviaAuthState.admin_global) {
+            modal(`
+                <h2>Administração Global — PROVIA</h2>
+                <p>Sessão autenticada e perfil administrativo
+                   confirmado pelo servidor.</p>
+                <div class="note">
+                    A interface administrativa real ainda está
+                    em integração com os serviços do Neon.
+                    As salas demonstrativas permanecem separadas.
+                </div>
+                <div class="actions">
+                    <button class="btn ghost"
+                            onclick="closeModal()">
+                        Fechar
+                    </button>
+                </div>
+            `);
+            return;
+        }
+
+        if (proviaAuthState.perfis_academicos.length > 0) {
+            modal(`
+                <h2>Minha Área — PROVIA</h2>
+                <p>Seu vínculo acadêmico foi reconhecido
+                   pelo servidor.</p>
+                <div class="note">
+                    O direcionamento para as salas reais
+                    será integrado aos vínculos institucionais.
+                </div>
+                <div class="actions">
+                    <button class="btn ghost"
+                            onclick="closeModal()">
+                        Fechar
+                    </button>
+                </div>
+            `);
+            return;
+        }
+
+        toast('Aguardando vínculo institucional.');
+
+    } catch (error) {
+        toast(error.message || 'Não foi possível abrir sua área.');
+    } finally {
+        render();
+    }
+}
 
 const proviaStepDescriptions=[
  'Uma pessoa, empresa, organização social ou órgão público registra uma necessidade real, descreve o contexto, o resultado esperado e as informações de contato. A proposta recebe identificação para acompanhamento e pode ser complementada quando solicitado.',
@@ -2106,16 +2360,67 @@ function cc278Toggle(pid){if(st.role!=='instituicao')return;const p=cc278List().
 function cc278Upload(ev){const f=ev.target.files?.[0];if(!f)return;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>3e6)return toast('Envie PNG, JPG ou WebP de até 3 MB.');const reader=new FileReader();reader.onload=()=>{cc278.asset=reader.result;cc278.currentImage='';const url=document.querySelector('#cc278-form input[name=image]');if(url)url.value='';cc279Preview();toast('Arte carregada na pré-visualização. Salve para registrar.')};reader.readAsDataURL(f)}
 function cc278Save(ev){ev.preventDefault();if(st.role!=='instituicao')return;const form=ev.target,fields=Object.fromEntries(new FormData(form));const action=ev.submitter?.value||'Rascunho';if(fields.end<fields.start)return toast('A data final não pode ser anterior à inicial.');const arr=cc278List(),existing=arr.find(p=>p.id===cc278.editing),p=existing||{id:id('PUB'),actor:user()?.name||st.user,at:new Date().toLocaleString('pt-BR')};const old={...p};Object.assign(p,fields,{status:action,template:cc278.template,design:{...cc278.design}});if(cc278.asset)p.image=cc278.asset;else if(fields.image)p.image=fields.image;else if(cc278.currentImage)p.image=cc278.currentImage;else p.image='';if(!existing)arr.unshift(p);try{audit('Central de Comunicação: '+(existing?'edição':'cadastro')+' '+action,p.id);save()}catch(err){if(existing)Object.assign(p,old);else arr.splice(arr.indexOf(p),1);return toast('Não foi possível armazenar. Reduza a imagem anexada.')}cc278.editing=null;cc278.asset=null;cc278.mode='lista';cc278Refresh();toast(action==='Publicada'?'Publicação registrada. Exibição condicionada ao período e público.':'Rascunho salvo.')}
 </script>
-
 <script src="/js/neon-auth.bundle.js"></script>
-<script>
-window.addEventListener('load', function () {
-  const params = new URLSearchParams(window.location.search);
 
-  if (params.get('auth') === 'reset-password') {
-    auth('reset-password');
-  }
+<script>
+async function proviaRestaurarSessao() {
+    try {
+        if (typeof window.PROVIA_NEON_AUTH?.token !== 'function') {
+            return;
+        }
+
+        const token = await window.PROVIA_NEON_AUTH.token();
+
+        if (!token) {
+            return;
+        }
+
+        const resposta = await fetch('/api/me', {
+            method: 'GET',
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            cache: 'no-store'
+        });
+
+        if (!resposta.ok) {
+            return;
+        }
+
+        const perfil = await resposta.json();
+
+        if (!perfil.ok || perfil.autenticado !== true) {
+            return;
+        }
+
+        proviaAuthState = {
+            autenticado: true,
+            admin_global: perfil.admin_global === true,
+            perfis_academicos: Array.isArray(perfil.perfis_academicos)
+                ? perfil.perfis_academicos
+                : []
+        };
+
+        render();
+
+    } catch (error) {
+        console.warn(
+            'PROVIA: não foi possível restaurar a sessão.',
+            error
+        );
+    }
+}
+
+window.addEventListener('load', async function () {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('auth') === 'reset-password') {
+        auth('reset-password');
+        return;
+    }
+
+    await proviaRestaurarSessao();
 });
 </script>
-</body></html>
+
 

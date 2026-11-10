@@ -134,7 +134,7 @@ module.exports = async function handler(req, res) {
       [authId]
     );
 
-    // Consultar autorização do administrador global
+    // Verificar autorização do administrador global
     const resultado = await client.query(
       `SELECT
         provia.usuario_e_admin_global()
@@ -144,6 +144,16 @@ module.exports = async function handler(req, res) {
     const adminGlobal =
       resultado.rows[0]?.admin_global === true;
 
+    // Consultar perfis acadêmicos autorizados
+    const resultadoPerfis = await client.query(
+      `SELECT
+        instituicao_id,
+        perfil
+      FROM provia.meus_perfis_academicos()`
+    );
+
+    const perfisAcademicos = resultadoPerfis.rows;
+
     await client.query('COMMIT');
     transacaoAberta = false;
 
@@ -151,7 +161,8 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       autenticado: true,
-      admin_global: adminGlobal
+      admin_global: adminGlobal,
+      perfis_academicos: perfisAcademicos
     });
 
   } catch (error) {
@@ -174,4 +185,3 @@ module.exports = async function handler(req, res) {
     await client.end().catch(() => {});
   }
 };
-

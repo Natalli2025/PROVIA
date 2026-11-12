@@ -81,28 +81,38 @@ module.exports = async function handler(req, res) {
     const adminGlobal =
       resultado.rows[0]?.admin_global === true;
 
-    // Encerrar transação
-    await client.query('COMMIT');
-    transacaoAberta = false;
+    
 
     // ETAPA 5 - Bloquear usuários não autorizados
     if (!adminGlobal) {
-      return res.status(403).json({
-        ok: false,
-        erro: 'Acesso restrito ao administrador global'
-      });
-    }
+  await client.query('ROLLBACK');
+  transacaoAberta = false;
 
-    // Administrador autorizado.
-    // A listagem de instituições será integrada
-    // somente após a validação desta etapa.
-    return res.status(503).json({
-      ok: false,
-      sistema: 'PROVIA',
-      modulo: 'Administracao Global',
-      admin_global: true,
-      erro: 'Consulta de instituições em preparação'
-    });
+  return res.status(403).json({
+    ok: false,
+    erro: 'Acesso restrito ao administrador global'
+  });
+}
+
+    // ETAPA 6 - Consultar instituições no Neon
+const resultadoInstituicoes = await client.query(
+  `SELECT *
+   FROM provia.admin_listar_instituicoes()`
+);
+
+// Encerrar a transação após a consulta
+await client.query('COMMIT');
+transacaoAberta = false;
+
+// ETAPA 7 - Retornar instituições
+return res.status(200).json({
+  ok: true,
+  sistema: 'PROVIA',
+  modulo: 'Administracao Global',
+  admin_global: true,
+  total: resultadoInstituicoes.rows.length,
+  instituicoes: resultadoInstituicoes.rows
+});
 
   } catch (error) {
     console.error(

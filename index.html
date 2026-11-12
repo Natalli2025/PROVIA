@@ -2251,6 +2251,59 @@ const finish=()=>{overlay.remove();if(focus?.isConnected)focus.focus({preventScr
 if(immediate)finish();else setTimeout(finish,240);
 }
 
+async function carregarInstituicoesAdmin() {
+  const area = document.getElementById('provia-admin-instituicoes');
+
+  if (!area) return;
+
+  try {
+    const token = await window.PROVIA_NEON_AUTH.token();
+
+    if (!token) {
+      throw new Error('Sessão não encontrada.');
+    }
+
+    const resposta = await fetch('/api/admin-instituicoes', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`
+      },
+      cache: 'no-store'
+    });
+
+    if (!resposta.ok) {
+      throw new Error('Não foi possível consultar as instituições.');
+    }
+
+    const dados = await resposta.json();
+
+    // Evita inserir dados externos diretamente como HTML.
+    const lista = document.createElement('div');
+
+    const titulo = document.createElement('h2');
+    titulo.textContent = `Instituições cadastradas (${dados.total})`;
+    lista.appendChild(titulo);
+
+    for (const instituicao of dados.instituicoes) {
+      const item = document.createElement('p');
+
+      item.textContent =
+        `${instituicao.nome} | ${instituicao.sigla || 'Sem sigla'} | ${instituicao.status}`;
+
+      lista.appendChild(item);
+    }
+
+    if (!area.isConnected) return;
+
+    area.replaceChildren(lista);
+
+  } catch (error) {
+    if (!area.isConnected) return;
+
+    area.textContent = 'Não foi possível carregar as instituições.';
+    console.error('PROVIA Admin:', error.message);
+  }
+}
 function render(){
     institutionalTheme();
 
@@ -2266,12 +2319,15 @@ function render(){
                 `<div class="wrap">
                     <section class="panel">
                         <h1>Administração Global — PROVIA</h1>
-                        <p>Administrador autenticado pelo Neon.</p>
-                        <p>Os módulos administrativos serão integrados
-                           aos serviços autorizados da API.</p>
+                        <p>Gerencie as instituições vinculadas à plataforma PROVIA.</p>
+
+<div id="provia-admin-instituicoes">
+  <p>Carregando instituições...</p>
+</div>
                     </section>
                 </div>`;
-                        return;
+                carregarInstituicoesAdmin();        
+                return;
         }
     }
 

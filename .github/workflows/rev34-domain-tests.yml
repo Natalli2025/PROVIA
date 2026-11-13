@@ -1,0 +1,27 @@
+name: PROVIA REV34 - Testes de dominio
+
+on:
+  push:
+    branches:
+      - develop-rev34
+  pull_request:
+    branches:
+      - develop-rev34
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testar regras de dominio
+        run: npm test

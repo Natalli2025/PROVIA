@@ -1548,7 +1548,16 @@ function header() {
 
                 </nav>
 
-                ${botaoAcesso}
+                                ${botaoAcesso}
+
+                ${autenticado ? `
+                    <button
+                        class="btn provia-login"
+                        type="button"
+                        onclick="proviaSair()">
+                        Sair
+                    </button>
+                ` : ''}
 
             </div>
         </header>
@@ -2302,6 +2311,26 @@ async function carregarInstituicoesAdmin() {
 
     area.textContent = 'Não foi possível carregar as instituições.';
     console.error('PROVIA Admin:', error.message);
+  }
+}
+async function proviaSair() {
+  try {
+    if (!window.PROVIA_NEON_AUTH?.logout) {
+      throw new Error('Serviço de autenticação indisponível.');
+    }
+
+    await window.PROVIA_NEON_AUTH.logout();
+
+    proviaAuthState.autenticado = false;
+    proviaAuthState.admin_global = false;
+    proviaAuthState.perfis_academicos = [];
+
+    st.page = 'home';
+    render();
+
+  } catch (error) {
+    console.error('PROVIA - Erro ao sair:', error);
+    alert('Não foi possível encerrar a sessão. Tente novamente.');
   }
 }
 function render(){

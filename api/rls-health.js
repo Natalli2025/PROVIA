@@ -1,0 +1,137 @@
+'use strict';
+
+const { Client } = require('pg');
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+
+    return res.status(405).json({
+      ok: false,
+      erro: 'Metodo nao permitido'
+    });
+  }
+
+  // Endpoint de diagnostico interno.
+  // Nao disponibilizar publicamente sem autenticacao.
+  const tokenEsperado = process.env.PROVIA_DIAGNOSTIC_TOKEN;
+  const autorizacao = req.headers.authorization || '';
+
+  if (!tokenEsperado) {
+    return res.status(503).json({
+      ok: false,
+      erro: 'Diagnostico nao configurado'
+    });
+  }
+
+  const crypto = require('crypto');
+
+  const tokenRecebido = autorizacao.startsWith('Bearer ')
+    ? autorizacao.slice(7)
+    : '';
+
+  const esperado = Buffer.from(tokenEsperado);
+  const recebido = Buffer.from(tokenRecebido);
+
+  if (
+    esperado.length !== recebido.length ||
+    !crypto.timingSafeEqual(esperado, recebido)
+  ) {
+    return res.status(401).json({
+      ok: false,
+      erro: 'Nao autorizado'
+    });
+  }
+
+  if (!process.env.DATABASE_URL) {
+    return res.status(503).json({
+      ok: false,
+      erro: 'Banco nao configurado'
+    });
+  }
+
+  const client = new Client({
+    connectionString: process.env.DATABASE_URL,
+    connectionTimeoutMillis: 5000,
+    query_timeout: 5000
+  });
+
+  let transacaoAberta = false;
+
+  try {
+    await client.connect();
+
+    // Transacao somente de leitura.
+    await client.query('BEGIN READ ONLY');
+    transacaoAberta = true;
+
+    // Executa o teste com as permissoes da API.
+    await client.query('SET LOCAL ROLE provia_api');
+
+    const resultado = await client.query(`
+      SELECT
+        current_user AS perfil_ativo,
+        provia.auth_usuario_id() AS usuario_autenticado,
+        COUNT(*)::integer AS instituicoes_visiveis
+      FROM provia.instituicoes
+    `);
+
+    // Encerra a transacao e desfaz o SET LOCAL ROLE.
+    await client.query('ROLLBACK');
+    transacaoAberta = false;
+
+    const dados = resultado.rows[0];
+
+    const aprovado =
+      dados.perfil_ativo === 'provia_api' &&
+      dados.usuario_autenticado === null &&
+      dados.instituicoes_visiveis === 0;
+
+    console.log('PROVIA API-10 - Teste RLS:', {
+      aprovado,
+      perfil_ativo: dados.perfil_ativo,
+      sem_autenticacao: dados.usuario_autenticado === null,
+      instituicoes_visiveis: dados.instituicoes_visiveis
+    });
+
+    return res.status(aprovado ? 200 : 409).json({
+      ok: aprovado,
+      sistema: 'PROVIA',
+      teste: 'RLS sem autenticacao',
+      perfil_ativo: dados.perfil_ativo,
+      usuario_autenticado: dados.usuario_autenticado,
+      instituicoes_visiveis: dados.instituicoes_visiveis,
+      resultado: aprovado ? 'PASSOU' : 'NAO PASSOU'
+    });
+
+  } catch (error) {
+    console.error('PROVIA API-10 - Falha no teste RLS:', {
+      codigo: error.code || 'ERRO_INTERNO'
+    });
+
+    return res.status(503).json({
+      ok: false,
+      sistema: 'PROVIA',
+      teste: 'RLS sem autenticacao',
+      resultado: 'ERRO_NA_EXECUCAO'
+    });
+
+  } finally {
+    if (transacaoAberta) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (_) {
+        // A conexao sera encerrada.
+      }
+    }
+
+    try {
+      await client.end();
+    } catch (_) {
+      // Evita expor detalhes internos.
+    }
+  }
+};

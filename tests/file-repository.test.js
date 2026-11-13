@@ -16,7 +16,7 @@ test('nega usuario sem papel na entrega',async()=>{
  await assert.rejects(()=>resolveDeliveryAccess(client,{authUserId,institutionId,deliveryId}),/ACESSO_NEGADO/);
 });
 test('nega usuario inexistente',async()=>assert.rejects(()=>resolveDeliveryAccess({query:async()=>({rows:[]})},{authUserId,institutionId,deliveryId}),/ACESSO_NEGADO/));
-test('rejeita identificadores invalidos antes do SQL',async()=>assert.rejects(()=>resolveDeliveryAccess({query:async()=>{throw new Error('nao deve consultar');}},{authUserId:'invalido',institutionId,deliveryId}),/INVALID_UUID/));
+test('rejeita identificadores invalidos antes do SQL',async()=>assert.rejects(()=>resolveDeliveryAccess({query:async()=>{throw new Error('nao deve consultar');}},{authUserId:'invalido',institutionId,deliveryId}),/UUID valido/));
 test('consulta arquivo com filtros de escopo e identidade',async()=>{
  const repo=createAuthorizedFileRepository({query:async(sql,params)=>{assert.deepEqual(params,[fileId,deliveryId,institutionId,userId]);assert.match(sql,/p\.instituicao_id=\$3/);return {rows:[{id:fileId,entrega_id:deliveryId,instituicao_id:institutionId}]};}});
  assert.equal((await repo.findAuthorizedFile({fileId,deliveryId,institutionId,userId})).id,fileId);

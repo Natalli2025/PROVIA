@@ -12,7 +12,7 @@ async function prepareUpload({storage,ctx,institutionId,deliveryId,file}) {
   assertTrusted(ctx,institutionId,deliveryId);
   const checked=validateFile(file);
   const key=makeObjectKey({institutionId,deliveryId,type:checked.type});
-  return {key,url:await storage.presignUpload({key,type:checked.type,size:checked.size}),expiresInSeconds:storage.uploadExpiresInSeconds ?? 300};
+  return {key,url:await storage.presignUpload({key,type:checked.type,size:checked.size}),expiresInSeconds:Object.hasOwn(storage,'uploadExpiresInSeconds') ? storage.uploadExpiresInSeconds : 300};
 }
 async function confirmUpload({storage,db,ctx,institutionId,deliveryId,file,key}) {
   assertTrusted(ctx,institutionId,deliveryId);

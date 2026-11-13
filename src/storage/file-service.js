@@ -12,7 +12,7 @@ async function prepareUpload({storage,ctx,institutionId,deliveryId,file}) {
   assertTrusted(ctx,institutionId,deliveryId);
   const checked=validateFile(file);
   const key=makeObjectKey({institutionId,deliveryId,type:checked.type});
-  return {key,url:await storage.presignUpload({key,type:checked.type,size:checked.size}),expiresInSeconds:300};
+  return {key,url:await storage.presignUpload({key,type:checked.type,size:checked.size}),expiresInSeconds:storage.uploadExpiresInSeconds ?? 300};
 }
 async function confirmUpload({storage,db,ctx,institutionId,deliveryId,file,key}) {
   assertTrusted(ctx,institutionId,deliveryId);
@@ -24,6 +24,6 @@ async function confirmUpload({storage,db,ctx,institutionId,deliveryId,file,key})
   // A autorização e a validade da entrega devem ser rechecadas na transação do servidor.
   // Este método não grava metadados sem uma integração transacional autorizada.
   if (!db || typeof db.saveVerifiedFile!=='function') throw new Error('PERSISTENCIA_NAO_CONFIGURADA');
-  return db.saveVerifiedFile({deliveryId,userId:ctx.userId,name:checked.name,type:checked.type,size:checked.size,provider:'CLOUDFLARE_R2',key,institutionId});
+  return db.saveVerifiedFile({deliveryId,userId:ctx.userId,name:checked.name,type:checked.type,size:checked.size,provider:storage.provider || 'CLOUDFLARE_R2',key,institutionId});
 }
 module.exports={prepareUpload,confirmUpload};

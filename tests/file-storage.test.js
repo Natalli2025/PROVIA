@@ -26,3 +26,16 @@ test('rejeita tamanho divergente no storage',async()=>{
  const key=makeObjectKey({institutionId,deliveryId,type:file.type});
  await assert.rejects(()=>confirmUpload({storage:{head:async()=>({ContentLength:10,ContentType:'application/pdf'})},db:{},ctx,institutionId,deliveryId,file,key}),/DIVERGENTE/);
 });
+
+test('persiste provedor Supabase quando adaptador o informa',async()=>{
+ const key=makeObjectKey({institutionId,deliveryId,type:file.type});
+ const storage={provider:'SUPABASE_STORAGE',head:async()=>({ContentLength:123,ContentType:'application/pdf'})};
+ const db={saveVerifiedFile:async x=>x};
+ const result=await confirmUpload({storage,db,ctx,institutionId,deliveryId,file,key});
+ assert.equal(result.provider,'SUPABASE_STORAGE');
+});
+test('nega confirmacao sem adaptador transacional',async()=>{
+ const key=makeObjectKey({institutionId,deliveryId,type:file.type});
+ const storage={provider:'SUPABASE_STORAGE',head:async()=>({ContentLength:123,ContentType:'application/pdf'})};
+ await assert.rejects(()=>confirmUpload({storage,db:{},ctx,institutionId,deliveryId,file,key}),/PERSISTENCIA_NAO_CONFIGURADA/);
+});

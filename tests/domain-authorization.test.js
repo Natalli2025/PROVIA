@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');
+const {authorizeInstitution,authorizeDemandTriage}=require('../src/domain/authorization');
+const memberships=[{usuario_id:'u1',instituicao_id:'alfa',status:'ATIVO',perfil:'COORDENADOR'},{usuario_id:'u1',instituicao_id:'beta',status:'INATIVO',perfil:'COORDENADOR'}];
+test('no session denied',()=>assert.equal(authorizeDemandTriage({institutionId:'alfa',memberships}).code,'UNAUTHENTICATED'));
+test('coordinator alfa allowed',()=>assert.equal(authorizeDemandTriage({sessionUserId:'u1',institutionId:'alfa',memberships}).ok,true));
+test('inactive beta denied',()=>assert.equal(authorizeDemandTriage({sessionUserId:'u1',institutionId:'beta',memberships}).code,'FORBIDDEN'));
+test('other user denied',()=>assert.equal(authorizeDemandTriage({sessionUserId:'u2',institutionId:'alfa',memberships}).code,'FORBIDDEN'));
+test('student denied triage',()=>assert.equal(authorizeDemandTriage({sessionUserId:'u3',institutionId:'alfa',memberships:[{usuario_id:'u3',instituicao_id:'alfa',status:'ATIVO',perfil:'ALUNO'}]}).code,'FORBIDDEN'));
+test('missing context denied',()=>assert.equal(authorizeInstitution({sessionUserId:'u1',institutionId:'alfa',memberships:null,allowedRoles:['COORDENADOR']}).code,'INVALID_CONTEXT'));

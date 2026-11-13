@@ -1,0 +1,10 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {validateRev34Environment,REV34_BRANCH_ID}=require('../src/server/rev34-environment');
+const env={PROVIA_ENV:'develop-rev34',PROVIA_NEON_BRANCH_ID:REV34_BRANCH_ID,DATABASE_URL:'postgresql://u:p@ep-example.us-east-2.aws.neon.tech/neondb'};
+test('missing environment fails closed',()=>assert.equal(validateRev34Environment({}).ok,false));
+test('wrong branch rejected',()=>assert.equal(validateRev34Environment({...env,PROVIA_NEON_BRANCH_ID:'br-production'}).code,'NEON_BRANCH_NOT_VERIFIED'));
+test('wrong stage rejected',()=>assert.equal(validateRev34Environment({...env,PROVIA_ENV:'production'}).code,'ENVIRONMENT_NOT_ISOLATED'));
+test('invalid URL rejected',()=>assert.equal(validateRev34Environment({...env,DATABASE_URL:'postgresql://u:p@localhost/db'}).code,'DATABASE_URL_INVALID'));
+test('well formed isolated config accepted for further verification',()=>assert.equal(validateRev34Environment(env).ok,true));

@@ -14,6 +14,8 @@ function createSupabaseStorage(env = process.env) {
   const client = createClient(url,key,{auth:{autoRefreshToken:false,persistSession:false}});
   const objects = client.storage.from(bucket);
   return {
+    provider: 'SUPABASE_STORAGE',
+    uploadExpiresInSeconds: null,
     async presignUpload({key: objectKey}) {
       const {data,error} = await objects.createSignedUploadUrl(objectKey,{upsert:false});
       if (error || !data?.signedUrl) throw new Error('STORAGE_ASSINATURA_UPLOAD_FALHOU');

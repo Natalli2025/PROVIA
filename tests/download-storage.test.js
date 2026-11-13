@@ -1,0 +1,21 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {prepareDownload}=require('../src/storage/download-service');
+const institutionId='11111111-1111-4111-8111-111111111111';
+const deliveryId='22222222-2222-4222-8222-222222222222';
+const fileId='33333333-3333-4333-8333-333333333333';
+const key=`instituicoes/${institutionId}/entregas/${deliveryId}/44444444-4444-4444-8444-444444444444.pdf`;
+const ctx={verified:true,userId:'user-1',institutionId,allowedDeliveryIds:[deliveryId]};
+const storage={provider:'SUPABASE_STORAGE',presignDownload:async ({key:k})=>{assert.equal(k,key);return 'https://example.invalid/signed';}};
+const record={entrega_id:deliveryId,instituicao_id:institutionId,armazenamento_provedor:'SUPABASE_STORAGE',armazenamento_chave:key};
+test('autoriza download somente com registro no escopo',async()=>{
+ const db={findAuthorizedFile:async x=>{assert.equal(x.userId,ctx.userId);return record;}};
+ const result=await prepareDownload({storage,db,ctx,institutionId,deliveryId,fileId});
+ assert.equal(result.expiresInSeconds,120);
+});
+test('nega contexto nao verificado',async()=>assert.rejects(()=>prepareDownload({storage,db:{},ctx:{...ctx,verified:false},institutionId,deliveryId,fileId}),/ACESSO_NEGADO/));
+test('nega arquivo de outra instituicao',async()=>assert.rejects(()=>prepareDownload({storage,db:{findAuthorizedFile:async()=>({...record,instituicao_id:'outro'})},ctx,institutionId,deliveryId,fileId}),/ACESSO_NEGADO/));
+test('nega chave fora da entrega',async()=>assert.rejects(()=>prepareDownload({storage,db:{findAuthorizedFile:async()=>({...record,armazenamento_chave:'instituicoes/outro/entregas/outro/file.pdf'})},ctx,institutionId,deliveryId,fileId}),/CHAVE_INVALIDA/));
+test('nega provedor divergente',async()=>assert.rejects(()=>prepareDownload({storage,db:{findAuthorizedFile:async()=>({...record,armazenamento_provedor:'CLOUDFLARE_R2'})},ctx,institutionId,deliveryId,fileId}),/ACESSO_NEGADO/));
+test('nega falta de repositorio autorizado',async()=>assert.rejects(()=>prepareDownload({storage,db:{},ctx,institutionId,deliveryId,fileId}),/PERSISTENCIA_NAO_CONFIGURADA/));

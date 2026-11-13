@@ -1339,7 +1339,35 @@ const tabs=`<div class="provia-auth-tabs" role="tablist" aria-label="Forma de ac
 let content='';
 if(isRegister){content=`<form class="provia-auth-form" onsubmit="register(event)"><div class="grid two"><div class="field"><label>Nome completo</label><input name="name" autocomplete="name" required placeholder="Seu nome completo"></div><div class="field"><label>E-mail</label><input name="email" type="email" autocomplete="email" required placeholder="nome@instituicao.edu.br"></div><div class="field"><label>Perfil solicitado</label><select name="role">${roles}</select></div><div class="field"><label>Curso / vínculo</label><select name="course">${data.courses.filter(x=>x.active).map(c=>`<option>${e(c.name)}</option>`).join('')}</select></div></div><div class="field"><label>Crie uma senha</label><input type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo de 8 caracteres"></div><button class="btn provia-auth-primary" type="submit">Solicitar meu acesso <span aria-hidden="true">→</span></button></form><p class="provia-auth-hint">Perfis acadêmicos dependem da validação da instituição. Este protótipo não cria credenciais reais; não utilize senhas pessoais.</p>`}
 else if(isRecover){content=`<form class="provia-auth-form" onsubmit="proviaSolicitarRecuperacao(event)"><div class="field"><label>E-mail cadastrado</label><input type="email" required autocomplete="email" placeholder="nome@instituicao.edu.br"></div><button class="btn provia-auth-primary" type="submit">Continuar <span aria-hidden="true">→</span></button></form><p class="provia-auth-hint">Enviaremos um link de recuperação ao e-mail cadastrado, caso exista uma conta associada.</p>`}
-else if(isReset){content=`<form class="provia-auth-form" onsubmit="proviaRedefinirSenha(event)"><div class="field"><label>Nova senha</label><input name="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo de 8 caracteres"></div><div class="field"><label>Confirmar nova senha</label><input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Repita a nova senha"></div><button class="btn provia-auth-primary" type="submit">Redefinir senha <span aria-hidden="true">→</span></button></form><p class="provia-auth-hint">Utilize o link de recuperação enviado para seu e-mail.</p>`} else{content=`<form class="provia-auth-form" onsubmit="proviaLoginReal(event)"><div class="field"><label>E-mail</label><input name="email" type="email" autocomplete="email" required placeholder="nome@instituicao.edu.br"></div><div class="field"><div class="provia-auth-label-row"><label>Senha</label><button class="provia-auth-textlink" type="button" onclick="auth('recuperar')">Esqueceu a senha?</button></div><input name="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha"></div><button class="btn provia-auth-primary" type="submit">Entrar na plataforma <span aria-hidden="true">→</span></button></form><p class="provia-auth-hint">O acesso com senha estará disponível após a integração com a autenticação institucional.</p>`}
+else if(isReset){content=`<form class="provia-auth-form" onsubmit="proviaRedefinirSenha(event)"><div class="field"><label>Nova senha</label><input name="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo de 8 caracteres"></div><div class="field"><label>Confirmar nova senha</label><input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Repita a nova senha"></div><button class="btn provia-auth-primary" type="submit">Redefinir senha <span aria-hidden="true">→</span></button></form><p class="provia-auth-hint">Utilize o link de recuperação enviado para seu e-mail.</p>`} else{content=`<form class="provia-auth-form" onsubmit="proviaLoginReal(event)"><div class="field"><label>E-mail</label><input name="email" type="email" autocomplete="email" required placeholder="nome@instituicao.edu.br"></div><div class="field"><div class="provia-auth-label-row"><label>Senha</label><button class="provia-auth-textlink" type="button" onclick="auth('recuperar')">Esqueceu a senha?</button></div>
+<div style="position:relative">
+  <input
+    name="password"
+    id="provia-login-password"
+    type="password"
+    autocomplete="current-password"
+    required
+    placeholder="Digite sua senha"
+    style="padding-right:52px"
+  >
+  <button
+    type="button"
+    aria-label="Mostrar senha"
+    aria-pressed="false"
+    title="Mostrar senha"
+    onclick="
+      const campo = document.getElementById('provia-login-password');
+      const mostrar = campo.type === 'password';
+      campo.type = mostrar ? 'text' : 'password';
+      this.textContent = mostrar ? '🙈' : '👁';
+      this.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+      this.setAttribute('aria-pressed', String(mostrar));
+      this.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+    "
+    style="position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:20px;padding:4px"
+  >👁</button>
+</div>
+</div><button class="btn provia-auth-primary" type="submit">Entrar na plataforma <span aria-hidden="true">→</span></button></form><p class="provia-auth-hint">O acesso com senha estará disponível após a integração com a autenticação institucional.</p>`}
 if(view==='entrar')content+=`<div class="pv30-auth-shortcut"><span>Apresentou uma ideia à instituição?</span><button type="button" onclick="pv30Login()">Entrar como solicitante →</button></div>`;
 modal(`<div class="provia-auth-shell"><div class="provia-auth-banner"><div class="provia-auth-mark provia-auth-institution-logo" role="img" aria-label="Logomarca da instituição"><img src="${loginLogo}" alt="Logomarca da instituição" onerror="this.style.display='none'"></div><span class="provia-auth-brand-separator" aria-hidden="true"></span><div><div class="provia-auth-eyebrow">PORTAL ACADÊMICO</div><h2>${heading}</h2><p>${subtitle}</p></div></div><div class="provia-auth-main"><div class="provia-auth-content"><div class="provia-auth-left">${tabs}${content}</div><aside class="provia-auth-aside"><div class="provia-auth-aside-icon">🎓</div><h3>Acesso ao seu ambiente acadêmico</h3><p>Participe de projetos reais, conecte-se com professores, colegas e a comunidade.</p><ul><li>Oportunidades de projetos</li><li>Acompanhamento de atividades</li><li>Comunicação com professores e coordenação</li></ul></aside></div><div class="provia-auth-demo"><div class="provia-auth-demo-icon">▣</div><div class="provia-auth-demo-copy"><strong>Ambiente de demonstração</strong><span>Conheça as salas e os perfis da PROVIA com contas fictícias, sem precisar de senha.</span></div><button type="button" class="btn ghost provia-auth-demo-btn" onclick="login()">Explorar demonstração →</button></div></div></div>`);
 }

@@ -14,6 +14,7 @@
     if (!visible) {
       $('institution-rows').replaceChildren();
       $('stats').replaceChildren();
+      $('overview-institutions').textContent = '—';
       $('institution-form').hidden = true;
       $('new-institution').hidden = true;
       $('load-audit').hidden = true;
@@ -28,6 +29,7 @@
   const render = rows => {
     const body = $('institution-rows');
     rowsCache = rows;
+    $('overview-institutions').textContent = String(rows.length);
     body.replaceChildren();
     $('stats').replaceChildren();
     const stat = document.createElement('div');

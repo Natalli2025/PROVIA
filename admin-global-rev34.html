@@ -6,7 +6,19 @@
 <main><div class="intro"><div><span class="eyebrow">CENTRAL DO PROPRIETÁRIO</span><h1>Administração Global</h1><p>Gestão institucional, operação e governança da plataforma.</p></div><span id="connection" role="status">Verificando acesso…</span></div>
 <div id="alert" role="alert" hidden></div>
 <div id="admin-content" hidden><nav aria-label="Módulos administrativos"><button data-view="instituicoes" aria-pressed="true">Instituições</button><button data-view="organizacoes" aria-pressed="false">Organizações externas</button><button data-view="operacao" aria-pressed="false">Operação e suporte</button><button data-view="governanca" aria-pressed="false">Governança</button></nav>
-<section id="instituicoes" class="panel"><div class="section-title"><div><h2>Instituições clientes</h2><p>Dados consultados no Neon, exclusivamente para administradores globais autenticados.</p></div><button id="refresh" type="button">Atualizar dados</button></div><div id="stats" class="stats"></div><div class="table-wrap"><table><thead><tr><th>Instituição</th><th>Sigla</th><th>Status</th></tr></thead><tbody id="institution-rows"><tr><td colspan="3">Aguardando autenticação…</td></tr></tbody></table></div></section>
+<section id="instituicoes" class="panel"><div class="section-title"><div><h2>Instituições clientes</h2><p>Dados consultados no Neon, exclusivamente para administradores globais autenticados.</p></div><button id="refresh" type="button">Atualizar dados</button></div><div class="notice" id="write-notice">Cadastro e atualização disponíveis somente após ativação e homologação da API de escrita REV.34.</div>
+<form id="institution-form" hidden>
+<h3 id="form-title">Cadastrar instituição</h3>
+<input type="hidden" name="id" id="institution-id">
+<label>Nome <input name="nome" id="institution-name" maxlength="180" minlength="2" required></label>
+<label>Sigla <input name="sigla" id="institution-acronym" maxlength="30"></label>
+<label>CNPJ <input name="cnpj" id="institution-cnpj" maxlength="18"></label>
+<label>Tipo <select name="tipo" id="institution-type"><option value="FACULDADE">Faculdade</option><option value="UNIVERSIDADE">Universidade</option><option value="CENTRO_UNIVERSITARIO">Centro universitário</option><option value="INSTITUTO">Instituto</option><option value="ESCOLA">Escola</option><option value="OUTRO">Outro</option></select></label>
+<label>Status <select name="status" id="institution-status"><option value="ATIVA">Ativa</option><option value="INATIVA">Inativa</option></select></label>
+<button type="submit" id="save-institution">Salvar instituição</button>
+<button type="button" id="cancel-institution">Cancelar</button>
+</form><button type="button" id="new-institution" hidden>Nova instituição</button>
+<div id="stats" class="stats"></div><div class="table-wrap"><table><thead><tr><th>Instituição</th><th>Sigla</th><th>Status</th><th>Ações</th></tr></thead><tbody id="institution-rows"><tr><td colspan="4">Aguardando autenticação…</td></tr></tbody></table></div></section>
 <section id="organizacoes" class="panel" hidden><h2>Organizações externas</h2><p>Aprovação em duas etapas: Administração Global e instituição de destino.</p><div class="notice">A API de decisão está implementada na REV.34, porém a consulta de solicitações e a homologação com usuários reais ainda não estão disponíveis. Nenhuma decisão pode ser executada nesta tela até a validação.</div></section>
 <section id="operacao" class="panel" hidden><h2>Operação e suporte</h2><p>Escopo aprovado: contratos e planos, manutenção preventiva, reparos, ferramentas, versões, atendimento técnico e monitoramento.</p><div class="notice">Módulos administrativos em preparação. Sem dados fictícios e sem ações não conectadas ao servidor.</div></section>
 <section id="governanca" class="panel" hidden><h2>Governança e auditoria</h2><p>Permissões por instituição, trilha de decisões e liberação controlada de versões.</p><div class="notice">Histórico e controles adicionais dependem das APIs de consulta e da homologação do Neon.</div></section>

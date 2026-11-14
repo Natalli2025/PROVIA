@@ -2,8 +2,10 @@
 import { createAuthClient } from "@neon/auth";
 
 // PROVIA REV.33 — Integração Neon Managed Auth
-const PROVIA_AUTH_URL =
-  "https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth";
+const PROVIA_AUTH_URL = window.PROVIA_AUTH_BASE_URL;
+if (typeof PROVIA_AUTH_URL !== "string" || !/^https:\/\/[^/]+\.neonauth\.c-7\.us-east-2\.aws\.neon\.tech\/neondb\/auth\/?$/.test(PROVIA_AUTH_URL)) {
+  throw new Error("PROVIA_AUTH_BASE_URL não configurada para este ambiente.");
+}
 
 const authClient = createAuthClient(PROVIA_AUTH_URL, {
   fetchOptions: {

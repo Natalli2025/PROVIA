@@ -126,10 +126,11 @@
     event.preventDefault();
     if (!authorized || !writeEnabled) return;
     const submit = $('save-institution');
+    const current = requestNumber;
     submit.disabled = true;
     try {
       const token = await window.PROVIA_NEON_AUTH.token();
-      if (!token) throw Error('Sessão expirada');
+      if (!token || current !== requestNumber || !authorized) throw Error('Sessão expirada');
       const body = {
         id: $('institution-id').value || null,
         nome: $('institution-name').value,
@@ -142,10 +143,11 @@
         method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify(body), cache: 'no-store'
       });
+      if (current !== requestNumber || !authorized) return;
       if (!response.ok) throw Error('Operação não autorizada ou indisponível');
       $('institution-form').hidden = true;
       await load();
-    } catch { showAlert('Não foi possível salvar. A operação exige homologação e autorização no servidor.'); }
+    } catch { if (current === requestNumber) showAlert('Não foi possível salvar. A operação exige homologação e autorização no servidor.'); }
     finally { submit.disabled = false; }
   });
   $('load-audit').addEventListener('click', async () => {

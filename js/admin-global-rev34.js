@@ -19,6 +19,7 @@
       $('new-institution').hidden = true;
       $('load-audit').hidden = true;
       $('audit-rows').replaceChildren();
+      $('sidebar-nav').hidden = true;
     }
   };
   const cell = (tr, value) => {
@@ -104,6 +105,8 @@
       $('write-notice').hidden = writeEnabled;
       render(data.instituicoes);
       showPrivate(true);
+      $('sidebar-nav').hidden = false;
+      selectView(tabs.find(t => t.getAttribute('aria-pressed') === 'true')?.dataset.view || 'instituicoes');
       setStatus('Conectado · Administração Global');
     } catch {
       if (current !== requestNumber) return;
@@ -186,10 +189,19 @@
     } catch { showAlert('Não foi possível consultar a auditoria. Verifique a homologação do ambiente.'); }
     finally { button.disabled = false; }
   });
+  function selectView(view) {
+    if (!authorized || !panels.some(panel => panel.id === view)) return;
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.view === view)));
+    panels.forEach(panel => { panel.hidden = panel.id !== view; });
+    document.querySelectorAll('[data-go]').forEach(button => {
+      if (button.dataset.go === view) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  }
+  document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => selectView(button.dataset.go)));
   tabs.forEach(button => button.addEventListener('click', () => {
     if (!authorized) return;
-    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
-    panels.forEach(panel => { panel.hidden = panel.id !== button.dataset.view; });
+    selectView(button.dataset.view);
   }));
   $('refresh').addEventListener('click', load);
   window.addEventListener('pageshow', load);

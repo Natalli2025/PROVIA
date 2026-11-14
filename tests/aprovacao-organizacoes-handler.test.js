@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createApprovalHandler } = require('../src/server/aprovacao-organizacoes-handler');
 const id='11111111-1111-4111-8111-111111111111';
-const env={ VERCEL_ENV:'preview',PROVIA_ENV:'homologacao',PROVIA_NEON_BRANCH_ID:'br-lively-cloud-b53hds9q',DATABASE_URL:'postgresql://provia_backend:secret@ep-lively-cloud-b53hds9q.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require',PROVIA_ORGANIZACOES_APROVACAO_ENABLED:'true' };
+const env={ VERCEL_ENV:'preview',PROVIA_ENV:'develop-rev34',PROVIA_NEON_BRANCH_ID:'br-lively-cloud-b53hds9q',DATABASE_URL:'postgresql://provia_backend:secret@ep-spring-dew-b5fekedu.c-7.us-east-2.aws.neon.tech/neondb?sslmode=require',NEON_AUTH_BASE_URL:'https://ep-spring-dew-b5fekedu.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth',PROVIA_ORGANIZACOES_APROVACAO_ENABLED:'true' };
 function mock(overrides={}) {
  const queries=[]; let ended=false;
  const client={connect:async()=>{},query:async(sql,args)=>{queries.push({sql,args});if(overrides.fail && sql.includes('rev34_decidir'))throw Object.assign(new Error('denied'),{code:overrides.fail});return {rows:sql.includes('rev34_decidir')?[{solicitacao_id:id,novo_status:'PENDENTE_INSTITUICAO'}]:[]};},end:async()=>{ended=true}};

@@ -60,3 +60,18 @@ test('global dashboard only shows real institution counts after authenticated re
  assert.match(css,/\.overview-grid/);
  assert.match(css,/@media\(max-width:640px\)/);
 });
+
+test('global visual navigation is authenticated and maps to actual sections', () => {
+ const html=fs.readFileSync(path.join(root,'admin-global-rev34.html'),'utf8');
+ const js=fs.readFileSync(path.join(root,'js/admin-global-rev34.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'css/admin-global-rev34.css'),'utf8');
+ assert.match(html,/id="sidebar-nav" class="sidebar-nav" hidden/);
+ for (const view of ['instituicoes','organizacoes','operacao','governanca']) {
+  assert.match(html,new RegExp('data-go="'+view+'"'));
+  assert.match(html,new RegExp('id="'+view+'" class="panel"'));
+ }
+ assert.match(js,/if \(!authorized \|\| !panels\.some/);
+ assert.match(js,/sidebar-nav'\)\.hidden = false/);
+ assert.match(css,/\.app-shell/);
+ assert.match(css,/\.app-sidebar/);
+});

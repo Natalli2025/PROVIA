@@ -93,7 +93,9 @@
       }
       if (!Array.isArray(data.instituicoes)) throw new Error('Invalid response');
       authorized = true;
-      writeEnabled = false;
+      writeEnabled = data.escrita_habilitada === true;
+      $('new-institution').hidden = !writeEnabled;
+      $('write-notice').hidden = writeEnabled;
       render(data.instituicoes);
       showPrivate(true);
       setStatus('Conectado · Administração Global');

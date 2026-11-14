@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROVIA REV.34 | Central do Proprietário</title>
+<link rel="stylesheet" href="/css/admin-global-rev34.css"></head>
+<body><header><div class="brand"><span class="brand-mark">P</span><div><strong>PROVIA</strong><small>Administração Global · REV.34</small></div></div><a href="/">Voltar à plataforma</a></header>
+<main><div class="intro"><div><span class="eyebrow">CENTRAL DO PROPRIETÁRIO</span><h1>Administração Global</h1><p>Gestão institucional, operação e governança da plataforma.</p></div><span id="connection" role="status">Verificando acesso…</span></div>
+<div id="alert" role="alert" hidden></div>
+<nav aria-label="Módulos administrativos"><button data-view="instituicoes" aria-pressed="true">Instituições</button><button data-view="organizacoes" aria-pressed="false">Organizações externas</button><button data-view="operacao" aria-pressed="false">Operação e suporte</button><button data-view="governanca" aria-pressed="false">Governança</button></nav>
+<section id="instituicoes" class="panel"><div class="section-title"><div><h2>Instituições clientes</h2><p>Dados consultados no Neon, exclusivamente para administradores globais autenticados.</p></div><button id="refresh" type="button">Atualizar dados</button></div><div id="stats" class="stats"></div><div class="table-wrap"><table><thead><tr><th>Instituição</th><th>Sigla</th><th>Status</th></tr></thead><tbody id="institution-rows"><tr><td colspan="3">Aguardando autenticação…</td></tr></tbody></table></div></section>
+<section id="organizacoes" class="panel" hidden><h2>Organizações externas</h2><p>Aprovação em duas etapas: Administração Global e instituição de destino.</p><div class="notice">A API de decisão está implementada na REV.34, porém a consulta de solicitações e a homologação com usuários reais ainda não estão disponíveis. Nenhuma decisão pode ser executada nesta tela até a validação.</div></section>
+<section id="operacao" class="panel" hidden><h2>Operação e suporte</h2><p>Escopo aprovado: contratos e planos, manutenção preventiva, reparos, ferramentas, versões, atendimento técnico e monitoramento.</p><div class="notice">Módulos administrativos em preparação. Sem dados fictícios e sem ações não conectadas ao servidor.</div></section>
+<section id="governanca" class="panel" hidden><h2>Governança e auditoria</h2><p>Permissões por instituição, trilha de decisões e liberação controlada de versões.</p><div class="notice">Histórico e controles adicionais dependem das APIs de consulta e da homologação do Neon.</div></section>
+</main><script src="/js/neon-auth.bundle.js"></script><script src="/js/admin-global-rev34.js"></script></body></html>

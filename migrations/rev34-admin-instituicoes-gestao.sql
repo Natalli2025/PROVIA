@@ -47,4 +47,23 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION provia.rev34_admin_salvar_instituicao(uuid,text,text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION provia.rev34_admin_salvar_instituicao(uuid,text,text,text,text,text) TO provia_api;
+CREATE OR REPLACE FUNCTION provia.rev34_admin_consultar_auditoria_instituicoes(p_limite integer DEFAULT 50)
+RETURNS TABLE(id uuid, instituicao_id uuid, ator_auth_id uuid, operacao text, criado_em timestamptz)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,provia
+AS $
+BEGIN
+ IF NOT provia.usuario_e_admin_global() THEN
+   RAISE EXCEPTION 'Acesso negado' USING ERRCODE='42501';
+ END IF;
+ IF NULLIF(current_setting('app.usuario_auth_id',true),'') IS NULL THEN
+   RAISE EXCEPTION 'Identidade ausente' USING ERRCODE='28000';
+ END IF;
+ IF p_limite IS NULL OR p_limite < 1 OR p_limite > 100 THEN
+   RAISE EXCEPTION 'Limite invalido' USING ERRCODE='22023';
+ END IF;
+ RETURN QUERY SELECT a.id,a.instituicao_id,a.ator_auth_id,a.operacao,a.criado_em
+ FROM provia.admin_instituicoes_auditoria a ORDER BY a.criado_em DESC,a.id DESC LIMIT p_limite;
+END $;
+REVOKE ALL ON FUNCTION provia.rev34_admin_consultar_auditoria_instituicoes(integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION provia.rev34_admin_consultar_auditoria_instituicoes(integer) TO provia_api;
 COMMIT;

@@ -1,0 +1,323 @@
+{
+  "original_index_sha256": "88ec5b55f0e18652bc15e4eb951412ba65ef22b0a3f19b9dfa6e0e5011b85448",
+  "extracted": [
+    {
+      "type": "style",
+      "file": "css/legado/01-estilos.css",
+      "sha256": "c03581d866ae49aab335d48df94c75411332c7b5515242c5115aff9fed3a1379",
+      "bytes": 96440
+    },
+    {
+      "type": "style",
+      "file": "css/legado/02-estilos.css",
+      "sha256": "92523db08fc6e0b45d205279d6453b0d70ac5b2bdea8bab7e9cd2e4083720afc",
+      "bytes": 1890
+    },
+    {
+      "type": "style",
+      "file": "css/legado/03-estilos.css",
+      "sha256": "3b9c945ea6e18f86a24a4adac7030943dabd430d2933e026ef70f452596420a2",
+      "bytes": 647
+    },
+    {
+      "type": "style",
+      "file": "css/legado/04-estilos.css",
+      "sha256": "30a6a5ed0fbc8cd7289e8111b97825f15212380e7b8b9ab839ab811e2e832b90",
+      "bytes": 3396
+    },
+    {
+      "type": "style",
+      "file": "css/legado/05-estilos.css",
+      "sha256": "778d1b95334f4846da14f0107234d6e1975cd8d316148589dee0bfe98912fb56",
+      "bytes": 8302
+    },
+    {
+      "type": "style",
+      "file": "css/legado/06-estilos.css",
+      "sha256": "3e2feebd5ea1d0ccdc208d8c46e63589d31a324c1b704fb6223602e2e2cf791c",
+      "bytes": 655
+    },
+    {
+      "type": "style",
+      "file": "css/legado/07-estilos.css",
+      "sha256": "00802a644f95dcd0a7c5ffc417a02099083b2c07a7081aad03389fea0027e7ba",
+      "bytes": 3183
+    },
+    {
+      "type": "style",
+      "file": "css/legado/08-provia-premium-header-footer.css",
+      "sha256": "96237861552093e87f8e07ec09ffb7a0ef0af2c09f58d244e27052bbae298115",
+      "bytes": 3995
+    },
+    {
+      "type": "style",
+      "file": "css/legado/09-news-restored-style.css",
+      "sha256": "242eb0f28728e97538f648d1aa06d1ab917499cd4df8d67be5fd8b8a265b219a",
+      "bytes": 622
+    },
+    {
+      "type": "style",
+      "file": "css/legado/10-provia-refinamento-institucional-2026.css",
+      "sha256": "5c078a62f49eacea3348123005cbb6f61b3dd0e42fc6ab5d2b96472802c63329",
+      "bytes": 4676
+    },
+    {
+      "type": "style",
+      "file": "css/legado/11-estilos.css",
+      "sha256": "04fb67df61764d4eb996564a1c71cdcd5b9a0540b9b49fa1367c1887548e003c",
+      "bytes": 5762
+    },
+    {
+      "type": "style",
+      "file": "css/legado/12-provia-revisao-elegante-final.css",
+      "sha256": "f57e18d1f741f0fed016528a48f57d7808d7f8b412378219bdc6e3ecd3d22574",
+      "bytes": 5830
+    },
+    {
+      "type": "style",
+      "file": "css/legado/13-provia-header-refinement.css",
+      "sha256": "03f653b33ffc66f1766c26c4de8e0eb41ccfa635147dd2312524cdb569d1a853",
+      "bytes": 4194
+    },
+    {
+      "type": "style",
+      "file": "css/legado/14-provia-header-final-typography.css",
+      "sha256": "d39d2fca7627595e30faa86f457e177fcf8ef02f42aefe2cf5fa01de28fe77ea",
+      "bytes": 4146
+    },
+    {
+      "type": "style",
+      "file": "css/legado/15-provia-logo-cena.css",
+      "sha256": "c18f7d7a24179a332c5a13c148457ad8b8606ac53bc67a24769b4204b1403be9",
+      "bytes": 704
+    },
+    {
+      "type": "style",
+      "file": "css/legado/16-provia-footer-room-scope.css",
+      "sha256": "1c754cfc6375afae3b552e112e18675768b6d1d33f1bc59eedbc8a8b3230cc79",
+      "bytes": 1432
+    },
+    {
+      "type": "style",
+      "file": "css/legado/17-provia-footer-room-waves-v2.css",
+      "sha256": "5a088c3318b3a19a6655ebe8198c788a93d1ae8fda69b814ed11d89ef4a357b6",
+      "bytes": 2743
+    },
+    {
+      "type": "style",
+      "file": "css/legado/18-provia-home-waves-v1.css",
+      "sha256": "a7d0b45e19c69cfbfdb4536e79f25de2e62d8f82182f4d1c11b2b431a126ce69",
+      "bytes": 3311
+    },
+    {
+      "type": "style",
+      "file": "css/legado/19-provia-temas-por-ambiente-rev226.css",
+      "sha256": "b58910fc8055b29029c9a58590f440af874684f56ab97f798a14a5fdf16c3dcd",
+      "bytes": 2893
+    },
+    {
+      "type": "style",
+      "file": "css/legado/20-provia-rev238-auth.css",
+      "sha256": "c1debc6d6b44c4f16adef37e01147361e7348059f1efe70cb305206afc60807a",
+      "bytes": 2647
+    },
+    {
+      "type": "style",
+      "file": "css/legado/21-provia-rev239-access-fix.css",
+      "sha256": "1c33fdc8ddf828646d54629bce646ea9ec48b1022b4719d0c4bb3bebb8a238da",
+      "bytes": 2879
+    },
+    {
+      "type": "style",
+      "file": "css/legado/22-provia-rev2310-compact.css",
+      "sha256": "bd59d6572895bd5474f5b6eba8b35be6a8a4a722a244cda5a4a07d8bffab1128",
+      "bytes": 3398
+    },
+    {
+      "type": "style",
+      "file": "css/legado/23-rev2312-styles.css",
+      "sha256": "9cfcb8c6315c2962bcf311a0eff3ee6d5886be2c2b69d745effab668b47749ef",
+      "bytes": 3008
+    },
+    {
+      "type": "style",
+      "file": "css/legado/24-rev2313-status.css",
+      "sha256": "cd1715eb0577e52c9e9cbd6cf9912ad6654c1506873697f66873c1d586da34e8",
+      "bytes": 570
+    },
+    {
+      "type": "style",
+      "file": "css/legado/25-rev24-code-styles.css",
+      "sha256": "922876690992203cebfe4e7a068cca15ab6ad6b21b726e115220fa58baf1f2cf",
+      "bytes": 475
+    },
+    {
+      "type": "style",
+      "file": "css/legado/26-rev25-icons.css",
+      "sha256": "271ae33e273565c26bb3e299f0c733459422483590c256d9a01e1f21b59ad5da",
+      "bytes": 631
+    },
+    {
+      "type": "style",
+      "file": "css/legado/27-rev251-style.css",
+      "sha256": "a21a50ffd5a4e24a4326da883123868c02dfca46974a174a50af3901d8486a7e",
+      "bytes": 604
+    },
+    {
+      "type": "style",
+      "file": "css/legado/28-estilos.css",
+      "sha256": "54cfb6039c7fc50df892ac0c8d402fb51e10b1bfbf0797e8685ad4d87ca7590f",
+      "bytes": 61
+    },
+    {
+      "type": "style",
+      "file": "css/legado/29-rev256-teacher-links.css",
+      "sha256": "c829c523eccdbd4513ec7ee0bca1ec8c53eb584c925c5b855b9c56c6c8cc296f",
+      "bytes": 907
+    },
+    {
+      "type": "style",
+      "file": "css/legado/30-rev257-picker-css.css",
+      "sha256": "50fbb6d995f16ebe28b20fd38e9fee19f2969c756686a382c8bf151c78db16b2",
+      "bytes": 2630
+    },
+    {
+      "type": "style",
+      "file": "css/legado/31-rev258-professional-picker.css",
+      "sha256": "b4a369abd8abafdc219e030b8b4e73adddeb51e2a0c3ba5464c47baca0c1885a",
+      "bytes": 2130
+    },
+    {
+      "type": "style",
+      "file": "css/legado/32-rev259-academic-table.css",
+      "sha256": "60a97fc2cc7b70f4ad1ec06863fda0c12d2c6a83b22ebdd5aafbd98c63c7b232",
+      "bytes": 2785
+    },
+    {
+      "type": "style",
+      "file": "css/legado/33-rev261-status-controls.css",
+      "sha256": "1d346d013ad784fe22beb6f163d10920d7f00c565091cfe6b5a608407de5e670",
+      "bytes": 588
+    },
+    {
+      "type": "style",
+      "file": "css/legado/34-rev262-status-icon.css",
+      "sha256": "0e0b9c3d4c1265b67e6af16a2e069a5e85b6ceef9f3facb211ea17e99858d4c6",
+      "bytes": 675
+    },
+    {
+      "type": "style",
+      "file": "css/legado/35-rev268-style.css",
+      "sha256": "ca2a9439edc8fc1e0bc4ab0473dfbc9c2259885d93d1688c50885415589d4f18",
+      "bytes": 1627
+    },
+    {
+      "type": "style",
+      "file": "css/legado/36-rev269-style.css",
+      "sha256": "4f438a49a0034ee8cae7e016d8fc80edf70baf109b399422121c26d3b9aefed4",
+      "bytes": 6333
+    },
+    {
+      "type": "style",
+      "file": "css/legado/37-cc2711-style.css",
+      "sha256": "cbb29160a322ac1ececd4360339239da9324b922bdead4ddd95a6f94acd27979",
+      "bytes": 944
+    },
+    {
+      "type": "style",
+      "file": "css/legado/38-cc2712-style.css",
+      "sha256": "5deb3c1fb7db81ef3110f8f44943273ecfc48132cc71a78b23031e18448e5652",
+      "bytes": 1800
+    },
+    {
+      "type": "style",
+      "file": "css/legado/39-cc2713-style.css",
+      "sha256": "bd4c4bf87d50265089e782bc1647dedfd70a2cba20607fe0ae4a8c6672e4b8e7",
+      "bytes": 278
+    },
+    {
+      "type": "style",
+      "file": "css/legado/40-cc2714-style.css",
+      "sha256": "57e07d5ebb5ef1bd67d2c6c73d9a4560e6366b0ab9d700684c8f8524b96c4b7c",
+      "bytes": 1966
+    },
+    {
+      "type": "style",
+      "file": "css/legado/41-cc2717-align-style.css",
+      "sha256": "1e3326d2e304d42ede7aa300acdbd2edfdd0f4db8647771728ba8b8c26cf6fff",
+      "bytes": 1246
+    },
+    {
+      "type": "style",
+      "file": "css/legado/42-estilos.css",
+      "sha256": "fc47d1129cf7d196375a578397093967cc6d34c24e1932b43ab49c96c1a24df3",
+      "bytes": 4616
+    },
+    {
+      "type": "style",
+      "file": "css/legado/43-estilos.css",
+      "sha256": "c551948672948ba3debb100547028c765ec037ff66c6753b850e7553669b01fb",
+      "bytes": 3806
+    },
+    {
+      "type": "style",
+      "file": "css/legado/44-estilos.css",
+      "sha256": "db6e863820731dbb12ffb1ef9b5412a929aead41e59a5629df4e3fd7bc987919",
+      "bytes": 2240
+    },
+    {
+      "type": "style",
+      "file": "css/legado/45-estilos.css",
+      "sha256": "5e55025a2f1d82e92de2ded764aed2ffda692de68e37bfca07903bb07d0676a9",
+      "bytes": 1456
+    },
+    {
+      "type": "style",
+      "file": "css/legado/46-pv295-styles.css",
+      "sha256": "b7776cc82f6a163e9fc8cb8ba7e9329d6312d4e4f2cde317e7c92fa6b21929c1",
+      "bytes": 3801
+    },
+    {
+      "type": "style",
+      "file": "css/legado/47-pv296-styles.css",
+      "sha256": "81199695fb744b35453f50304ee6ae1f371c7f5875561512b3b96a709452ec55",
+      "bytes": 1260
+    },
+    {
+      "type": "style",
+      "file": "css/legado/48-pv30-style.css",
+      "sha256": "2fe118bc677fa028b205c62cca9823df0e48fa1fb5761e649c82cb6c686d9144",
+      "bytes": 5452
+    },
+    {
+      "type": "style",
+      "file": "css/legado/49-pv301-style.css",
+      "sha256": "c23343eb3bc1e1c35f5e2f47f0c7e42a1a2707aaf92c56e7f922178fbfbd92b6",
+      "bytes": 2842
+    },
+    {
+      "type": "style",
+      "file": "css/legado/50-estilos.css",
+      "sha256": "56c886b619ba9a73bda31f3b8296981020446ecebd7ef81b2425d02128e2ed78",
+      "bytes": 1542
+    },
+    {
+      "type": "style",
+      "file": "css/legado/51-estilos.css",
+      "sha256": "c78562030b638badebf7da789db0b4776ca4bf1934c209a5fa8c2e967eaf62db",
+      "bytes": 2177
+    },
+    {
+      "type": "script",
+      "file": "js/legado/aplicacao-principal.js",
+      "sha256": "d09155bc6eee85592d509c51353e2eca67b0fae6f17347f30051f86e5ee2497b",
+      "bytes": 1644375
+    },
+    {
+      "type": "script",
+      "file": "js/legado/restauracao-sessao.js",
+      "sha256": "f92103c69d6a889ad08ee048217feb9c8f5f256485be34f7b030359a9fdd42b6",
+      "bytes": 1355
+    }
+  ]
+}

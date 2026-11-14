@@ -1,0 +1,7 @@
+
+.rev261-toggle{appearance:none;border:1px solid #c9d7e7;border-radius:9px;background:#fff;color:#36516e;padding:7px 11px;min-height:34px;font-size:11px;font-weight:750;cursor:pointer;white-space:nowrap;transition:background .16s,border-color .16s}
+.rev261-toggle:hover,.rev261-toggle:focus-visible{background:#edf5ff;border-color:#8fb9e5;outline-offset:2px}
+.rev261-toggle.rev261-on{color:#0e7749;background:#eefbf4;border-color:#a5e3c1}
+.rev261-toggle.rev261-on:hover{background:#d9f5e7}
+.rev261-toggle.rev261-off{color:#7c4b27}
+@media(max-width:640px){.rev261-toggle{min-height:36px}}

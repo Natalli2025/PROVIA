@@ -1,0 +1,19 @@
+
+/* REV21: uma única navegação por ícones, sem menu lateral duplicado */
+.layout{display:block;grid-template-columns:none}
+.sidebar{display:none!important}
+.content{width:100%;min-width:0}
+.module-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 20px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;color:var(--muted)}
+.module-breadcrumb button{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;padding:5px;border-radius:6px}
+.module-breadcrumb button:hover,.module-breadcrumb button:focus-visible{background:#eaf2fc;outline:2px solid var(--blue)}
+.module-breadcrumb strong{color:var(--ink)}
+.module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.module-card{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;border:1px solid #dbe4f2;border-top:4px solid var(--blue);border-radius:14px;background:linear-gradient(180deg,#fff,#f5f8ff);cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s}
+.module-card:hover,.module-card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px #17376a24;border-color:var(--blue);outline-offset:3px}
+.module-card .module-icon{color:var(--blue)}
+.module-card .module-icon svg{width:32px;height:32px}
+.module-card .module-title{font-size:14px;color:var(--ink)}
+.module-card .module-sub{font-size:11px;color:var(--muted)}
+.institution-identity img{max-width:210px;max-height:65px;object-fit:contain;background:#fff;padding:6px;border-radius:6px}
+.inst-config .inst-preview-logo img{max-width:220px;max-height:90px}
+@media(max-width:650px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.module-card{min-height:126px;padding:12px 6px}.module-card .module-title{font-size:12px}.module-breadcrumb{font-size:12px}}

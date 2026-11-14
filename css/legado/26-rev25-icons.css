@@ -1,0 +1,8 @@
+
+.rev25-icon{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid #d7e2ef;background:#fff;color:#27638d;cursor:pointer;flex:none}
+.rev25-icon:hover,.rev25-icon:focus-visible{background:#eaf4ff;border-color:#81a9c9}
+.rev25-icon.delete{color:#b43f4b}
+.rev25-icon.delete:hover{background:#fff0f1;border-color:#e5a4aa}
+.rev25-pair,.rev-entry-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.rev25-op-row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:640px){.rev25-icon{width:39px;height:39px}}

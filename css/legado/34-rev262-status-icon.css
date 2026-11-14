@@ -1,0 +1,7 @@
+
+/* REV.26.2: a situação é alterada diretamente no ícone, sem confirmação do navegador. */
+.rev262-status-icon{appearance:none;border:1px solid transparent;padding:0;margin:0;cursor:pointer;line-height:1;font-family:inherit;transition:background .16s ease,box-shadow .16s ease,opacity .16s ease,transform .16s ease}
+.rev262-status-icon.is-active{border-color:#a9e4c6;background:#e5f8ee;color:#168251;opacity:1}
+.rev262-status-icon.is-inactive{border-color:#d8dde5;background:#edf0f4;color:#9ba5b2;opacity:.55;filter:grayscale(1)}
+.rev262-status-icon:hover{opacity:1;transform:scale(1.06)}
+.rev262-status-icon:focus-visible{outline:3px solid #3989ce;outline-offset:3px}

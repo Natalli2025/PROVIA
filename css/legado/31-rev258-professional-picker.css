@@ -1,0 +1,21 @@
+
+/* REV 25.8 — linhas compactas em grade, coordenação apenas no vínculo escolhido */
+.rev256-picker{padding:12px 14px;margin:8px 0 12px;background:#f8fafc;border-color:#dce5ed}
+.rev256-picker-head{margin-bottom:9px}.rev256-picker-head small{font-size:11px}
+.rev256-picker-tools{margin-bottom:8px}.rev256-picker-tools select,.rev256-picker-tools input{padding-top:8px;padding-bottom:8px}
+.rev256-compact-list{max-height:228px!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;padding:3px!important;align-content:start}
+.rev256-compact-list .rev256-link{padding:7px 9px!important;gap:5px!important;border-radius:8px!important;min-height:47px;justify-content:center;box-shadow:none;transition:border-color .15s,background .15s}
+.rev256-compact-list .rev256-link:hover{border-color:#b8ccdf;background:#fcfdff}
+.rev256-compact-list .rev256-link:has(input[name="offeringLink"]:checked){border-color:#90b6d9;background:#f0f7ff}
+.rev256-compact-list .rev256-link-name{gap:7px!important;align-items:center!important}
+.rev256-compact-list .rev256-link-name input{margin:0!important;width:15px;height:15px;accent-color:#256a9d}
+.rev256-compact-list .rev256-link-name b{font-size:12px;line-height:1.2;display:block}
+.rev256-compact-list .rev256-link-name small{font-size:10px;line-height:1.3;margin-top:2px}
+.rev256-compact-list .rev256-link-coord{display:none}
+.rev256-compact-list .rev256-link:has(input[name="offeringLink"]:checked) .rev256-link-coord{display:block;padding-top:5px;border-top:1px solid #d8e7f4}
+.rev256-compact-list .rev256-link-coord label{font-size:10px;margin-bottom:3px}
+.rev256-compact-list .rev256-link-coord select{min-height:30px!important;height:30px!important;padding:3px 7px!important;font-size:11px!important;border-radius:6px}
+.rev256-selected{max-height:42px;overflow-y:auto;gap:4px;margin-bottom:7px}.rev256-chip{font-size:10px;padding:3px 6px}
+.rev256-hint{margin-top:7px!important}
+@media(min-width:1180px){.rev256-compact-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.rev256-compact-list{grid-template-columns:1fr;max-height:230px!important}}

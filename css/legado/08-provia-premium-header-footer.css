@@ -1,0 +1,27 @@
+
+/* Revisão visual: cabeçalho institucional discreto e rodapé com identidade PROVIA */
+.provia-public-header{min-height:98px!important;background:linear-gradient(108deg,#f9fbff 0%,#fff 45%,#edf4fe 100%)!important;border-bottom:1px solid #d9e5f3!important;box-shadow:0 4px 22px rgba(17,48,95,.075)!important;overflow:visible!important}
+.provia-public-header::before{content:""!important;position:absolute!important;inset:0 auto 0 0!important;width:7px!important;height:100%!important;background:linear-gradient(180deg,#1264b0,#0a3b7b)!important;clip-path:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important}
+.provia-public-header::after{display:none!important}
+.provia-public-header .provia-header-inner{max-width:1480px!important;min-height:98px!important;padding:15px 30px!important;gap:26px!important;align-items:center!important}
+.provia-public-header .provia-header-inner::before,.provia-public-header .provia-header-inner::after{display:none!important}
+.provia-header-watermark{display:none!important}
+.provia-partner{gap:15px!important;flex:0 1 auto!important;max-width:380px}
+.provia-partner-logo{min-width:145px!important;max-width:205px!important;height:64px!important}
+.provia-partner-logo img{max-width:205px!important;max-height:64px!important;object-fit:contain!important}
+.provia-partner-caption{border-left:1px solid #cddbec!important;padding-left:15px!important}
+.provia-partner-caption strong{font-size:13px!important;font-weight:700!important;color:#17365d!important}
+.provia-partner-caption small{font-size:11px!important;color:#7b8da7!important}
+.provia-public-header .provia-nav{gap:12px!important;margin-left:auto!important}
+.provia-public-header .provia-nav button{padding:10px 9px!important;font-size:13px!important;font-weight:600!important;border-bottom:2px solid transparent!important;border-radius:0!important;color:#334b6c!important;box-shadow:none!important}
+.provia-public-header .provia-nav button.active,.provia-public-header .provia-nav button:hover{color:#0c5ba5!important;border-bottom-color:#0c65b7!important;background:transparent!important}
+.provia-public-header .provia-login{font-size:12.5px!important;line-height:1.2!important;padding:10px 16px!important;border-radius:999px!important;border:1px solid #d5e2f3!important;color:#0b4e95!important;background:#fff!important;box-shadow:0 3px 12px rgba(11,55,107,.075)!important;font-weight:700!important;min-height:40px!important;letter-spacing:0!important}
+.provia-public-header .provia-login:hover{background:#f0f6ff!important;border-color:#9fc4ee!important;transform:translateY(-1px)}
+.provia-footer-premium{background:linear-gradient(135deg,#f6faff,#eaf2fd);border-top:1px solid #d7e4f3;padding:30px 20px 24px;text-align:center;color:#526987}
+.provia-footer-premium .footer-mark{width:138px;height:138px;object-fit:contain;display:block;margin:0 auto 8px;filter:drop-shadow(0 6px 10px rgba(10,56,109,.10))}
+.provia-footer-premium .footer-title{font-weight:800;letter-spacing:.035em;color:#15365f;font-size:15px}
+.provia-footer-premium .footer-sub{font-size:12px;margin:5px 0 12px}
+.provia-footer-premium .footer-meta{font-size:11px;color:#70849e;line-height:1.7}
+.provia-footer-premium a{color:#0b5ba7}
+@media(max-width:950px){.provia-public-header .provia-header-inner{padding:12px 20px!important;gap:10px!important;flex-wrap:wrap!important}.provia-public-header .provia-nav{order:3;width:100%;justify-content:center;margin:0!important}.provia-partner-caption{display:none!important}}
+@media(max-width:520px){.provia-partner-logo{min-width:100px!important;max-width:150px!important;height:48px!important}.provia-partner-logo img{max-width:150px!important;max-height:48px!important}.provia-public-header .provia-login{font-size:11px!important;padding:9px 12px!important;margin-left:auto}.provia-public-header .provia-nav button{font-size:12px!important;padding:8px 7px!important}.provia-footer-premium .footer-mark{width:118px;height:118px}}

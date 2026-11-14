@@ -1,0 +1,39 @@
+
+.modal:has(.provia-auth-shell){max-width:1080px;width:min(1080px,calc(100vw - 28px));border-radius:23px}
+.provia-auth-banner{padding:35px 40px;background:linear-gradient(112deg,#09376c 0%,#064c9b 65%,#0c64b5 100%);min-height:170px;gap:25px}
+.provia-auth-mark.provia-auth-institution-logo{width:230px;min-width:230px;height:98px;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
+.provia-auth-institution-logo img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.14))}
+.provia-auth-brand-separator{width:1px;height:88px;background:rgba(255,255,255,.6);flex:none}
+.provia-auth-eyebrow{font-size:11px;letter-spacing:1.7px}
+.provia-auth-banner h2{font-size:31px}
+.provia-auth-banner p{font-size:14px}
+.provia-auth-main{padding:29px 35px 31px}
+.provia-auth-content{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(245px,.95fr);gap:28px}
+.provia-auth-aside{background:linear-gradient(145deg,#f1f7ff,#f7faff);border-radius:18px;padding:29px 24px;color:#193557}
+.provia-auth-aside-icon{display:grid;place-items:center;width:66px;height:66px;border-radius:17px;background:#e0edff;font-size:31px;margin-bottom:21px}
+.provia-auth-aside h3{font-size:21px;line-height:1.25;margin:0 0 13px;color:#102b52}
+.provia-auth-aside p{font-size:13px;line-height:1.7;color:#627b9c;margin:0 0 22px}
+.provia-auth-aside ul{list-style:none;padding:0;margin:0;display:grid;gap:15px}
+.provia-auth-aside li{font-size:13px;line-height:1.4;color:#49688c;display:flex;align-items:flex-start;gap:10px}
+.provia-auth-aside li:before{content:"✓";color:#fff;background:#20aaa5;display:grid;place-items:center;width:19px;height:19px;min-width:19px;border-radius:50%;font-weight:900;font-size:12px}
+.provia-auth-demo{margin-top:26px;padding:17px 19px}
+@media(max-width:720px){
+ .provia-auth-banner{padding:48px 19px 22px;min-height:0;gap:13px}
+ .provia-auth-mark.provia-auth-institution-logo{width:133px;min-width:133px;height:67px}
+ .provia-auth-brand-separator{height:60px}
+ .provia-auth-banner h2{font-size:21px}
+ .provia-auth-banner p{font-size:12px}
+ .provia-auth-eyebrow{font-size:9px;letter-spacing:1px}
+ .provia-auth-main{padding:19px 18px 24px}
+ .provia-auth-content{grid-template-columns:1fr;gap:17px}
+ .provia-auth-aside{padding:18px}
+ .provia-auth-aside-icon{display:none}
+ .provia-auth-aside h3{font-size:16px;margin-bottom:7px}
+ .provia-auth-aside p{margin-bottom:12px}
+ .provia-auth-aside ul{gap:8px}
+}
+@media(max-width:390px){
+ .provia-auth-banner{gap:9px}
+ .provia-auth-mark.provia-auth-institution-logo{width:105px;min-width:105px}
+ .provia-auth-banner h2{font-size:18px}
+}

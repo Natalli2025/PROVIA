@@ -1,0 +1,8 @@
+
+.rev-symbol.is-active{background:#e5f8ee;color:#168251;box-shadow:inset 0 0 0 1px #a9e4c6}
+.rev-symbol.is-inactive{background:#edf0f4;color:#9ba5b2;opacity:.58;filter:grayscale(1)}
+.rev-status{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.rev-status.is-active{color:#11683e;background:#e6f8ed;border:1px solid #bde9ce}
+.rev-status.is-inactive{color:#6d7786;background:#eef0f3;border:1px solid #d9dfe6}
+.rev-status-button{min-width:92px;white-space:nowrap}
+@media(max-width:640px){.rev-entry-actions{justify-content:flex-end}}

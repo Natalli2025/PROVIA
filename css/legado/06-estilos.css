@@ -1,0 +1,9 @@
+
+.studio-publish-settings{margin-top:22px;padding:20px;border:1px solid #d8e3f0;background:#fff;border-radius:14px}
+.studio-publish-heading h3{margin:0 0 5px;font-size:17px;color:#0d2e58}
+.studio-publish-heading p{margin:0 0 16px}
+.studio-publish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.studio-publish-grid .field{margin:0;min-width:0}
+.studio-publish-grid input,.studio-publish-grid select{width:100%;box-sizing:border-box}
+.studio-publish-grid input[type=color]{height:46px;padding:5px;cursor:pointer}
+@media(max-width:680px){.studio-publish-settings{padding:15px}.studio-publish-grid{grid-template-columns:1fr}}

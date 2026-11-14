@@ -1,0 +1,57 @@
+
+/* REV22.6: ondas vivas SOMENTE no rodape da pagina inicial. Salas preservadas. */
+.provia-footer-premium:not(.provia-footer-room){
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  background:linear-gradient(115deg,#f8fcff 0%,#edf7ff 38%,#f6faff 70%,#fff8fa 100%)!important;
+  border-top:1px solid rgba(25,98,175,.16)!important;
+  padding:46px 22px 21px!important;
+}
+.provia-footer-premium:not(.provia-footer-room)::before,
+.provia-footer-premium:not(.provia-footer-room)::after{
+  content:""!important;display:block!important;position:absolute!important;
+  pointer-events:none!important;z-index:0!important;
+  width:145%!important;left:-23%!important;height:250px!important;
+  border-radius:49% 51% 0 0 / 60% 55% 0 0!important;
+  transform-origin:center!important;
+}
+.provia-footer-premium:not(.provia-footer-room)::before{
+  top:115px!important;
+  background:linear-gradient(98deg,rgba(0,85,178,.21),rgba(0,176,228,.26) 38%,rgba(19,111,201,.18) 65%,rgba(234,54,83,.20) 90%)!important;
+  animation:provia-home-wave-a 11s ease-in-out infinite alternate!important;
+}
+.provia-footer-premium:not(.provia-footer-room)::after{
+  top:170px!important;
+  background:linear-gradient(110deg,rgba(0,172,230,.20),rgba(0,88,177,.19) 49%,rgba(235,57,85,.14) 78%,rgba(0,168,223,.17))!important;
+  animation:provia-home-wave-b 15s ease-in-out infinite alternate!important;
+}
+.provia-footer-premium:not(.provia-footer-room) .provia-footer-inner{position:relative!important;z-index:1!important}
+.provia-footer-premium:not(.provia-footer-room) .provia-footer-logo-card{
+  background:rgba(255,255,255,.94)!important;border:1px solid rgba(31,108,179,.11)!important;
+  box-shadow:0 10px 35px rgba(16,75,142,.10)!important;
+  padding:9px 18px!important;border-radius:22px!important;
+  width:205px!important;max-width:85vw!important;height:162px!important;
+  box-sizing:border-box!important;backdrop-filter:blur(6px)!important;
+}
+.provia-footer-premium:not(.provia-footer-room) img.footer-mark{
+  width:176px!important;height:142px!important;max-width:100%!important;
+  object-fit:contain!important;opacity:1!important;filter:none!important;
+}
+.provia-footer-premium:not(.provia-footer-room) .provia-footer-copy{
+  background:rgba(255,255,255,.75)!important;border-radius:14px!important;
+  padding:10px 16px!important;backdrop-filter:blur(4px)!important;
+}
+.provia-footer-premium:not(.provia-footer-room) .footer-meta{
+  background:rgba(255,255,255,.76)!important;border-radius:10px!important;
+  padding:8px 12px!important;
+}
+@keyframes provia-home-wave-a{from{transform:translateX(-2.5%) skewY(-1.2deg)}to{transform:translateX(2.5%) skewY(1deg)}}
+@keyframes provia-home-wave-b{from{transform:translateX(2.5%) skewY(.8deg)}to{transform:translateX(-2.5%) skewY(-1deg)}}
+@media(prefers-reduced-motion:reduce){
+  .provia-footer-premium:not(.provia-footer-room)::before,
+  .provia-footer-premium:not(.provia-footer-room)::after{animation:none!important}
+}
+@media(max-width:480px){
+  .provia-footer-premium:not(.provia-footer-room){padding:30px 14px 16px!important}
+  .provia-footer-premium:not(.provia-footer-room) .provia-footer-logo-card{width:170px!important;height:140px!important}
+  .provia-footer-premium:not(.provia-footer-room) img.footer-mark{width:145px!important;height:120px!important}
+}

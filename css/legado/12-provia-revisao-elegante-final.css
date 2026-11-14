@@ -1,0 +1,29 @@
+
+/* Ajuste exclusivamente visual: cabecalho e rodape. */
+.provia-public-header{position:relative!important;min-height:78px!important;background:#fff!important;background-image:linear-gradient(90deg,#fff 0%,#fff 66%,#f7faff 100%)!important;border:0!important;border-bottom:1px solid #e7edf5!important;box-shadow:0 2px 14px rgba(13,40,80,.045)!important;overflow:visible!important}
+.provia-public-header::before,.provia-public-header::after{display:none!important;content:none!important}
+.provia-public-header .provia-header-inner{min-height:78px!important;max-width:1320px!important;padding:11px 26px!important;gap:28px!important;align-items:center!important}
+.provia-public-header .provia-partner{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0!important;max-width:250px!important;flex:0 1 250px!important;align-items:center!important}
+.provia-public-header .provia-partner-logo{min-width:0!important;max-width:235px!important;width:auto!important;height:53px!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important}
+.provia-public-header .provia-partner-logo img{max-width:235px!important;max-height:53px!important;width:auto!important;height:auto!important;object-fit:contain!important}
+.provia-public-header .provia-nav{display:flex!important;align-items:center!important;gap:24px!important;margin-left:auto!important;flex:0 1 auto!important}
+.provia-public-header .provia-nav button{font-size:13px!important;letter-spacing:0!important;font-weight:550!important;padding:10px 1px!important;color:#435574!important;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important}
+.provia-public-header .provia-nav button.active,.provia-public-header .provia-nav button:hover{color:#095aab!important;border-bottom-color:#096cc3!important}
+.provia-public-header .provia-login{background:#fff!important;border:1px solid #cddbec!important;color:#104b87!important;font-size:12px!important;font-weight:650!important;line-height:1.1!important;padding:10px 15px!important;min-height:35px!important;min-width:0!important;border-radius:9px!important;box-shadow:0 2px 6px rgba(20,62,112,.035)!important;white-space:nowrap!important;letter-spacing:0!important;transform:none!important}
+.provia-public-header .provia-login:hover{background:#f2f7fd!important;border-color:#9bbadf!important;box-shadow:0 4px 10px rgba(20,62,112,.07)!important}
+/* A logo azul e vermelha deve ter contraste pleno: rodape claro, nao azul escuro. */
+.provia-footer-premium{background:linear-gradient(180deg,#ffffff 0%,#f5f8fd 100%)!important;border:0!important;border-top:1px solid #dfe8f2!important;box-shadow:none!important;padding:35px 22px 18px!important;text-align:center!important;color:#284362!important;overflow:visible!important}
+.provia-footer-premium::before,.provia-footer-premium::after{display:none!important;content:none!important}
+.provia-footer-premium .provia-footer-inner{max-width:1060px!important;margin:0 auto!important;display:block!important}
+.provia-footer-premium .provia-footer-brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important}
+.provia-footer-premium .provia-footer-logo-card{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0 auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto!important;height:auto!important;max-width:100%!important}
+.provia-footer-premium img.footer-mark{display:block!important;width:150px!important;height:150px!important;max-width:100%!important;object-fit:contain!important;margin:0 auto!important;filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+.provia-footer-premium .provia-footer-copy{text-align:center!important;margin:0 auto!important;max-width:640px!important}
+.provia-footer-premium .footer-sub{font-size:15px!important;font-weight:750!important;color:#143d71!important;margin:0 0 5px!important;line-height:1.4!important}
+.provia-footer-premium .provia-footer-copy p{font-size:12.5px!important;color:#6b7d96!important;margin:0!important;line-height:1.6!important}
+.provia-footer-premium .provia-footer-divider{height:1px!important;background:#e0e9f4!important;max-width:1060px!important;margin:24px auto 12px!important;border:0!important}
+.provia-footer-premium .footer-meta{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px 20px!important;color:#7588a0!important;font-size:10.5px!important;text-align:left!important;line-height:1.5!important}
+.provia-footer-premium .footer-meta span{color:#7588a0!important}
+.provia-footer-premium .footer-meta a{color:#145caa!important}
+@media(max-width:800px){.provia-public-header .provia-header-inner{padding:12px 18px!important;gap:12px!important;flex-wrap:wrap!important}.provia-public-header .provia-nav{order:3!important;width:100%!important;justify-content:center!important;gap:22px!important;margin:0!important}.provia-public-header .provia-partner{flex:1 1 170px!important}.provia-public-header .provia-login{margin-left:auto!important}.provia-footer-premium .footer-meta{justify-content:center!important;text-align:center!important}}
+@media(max-width:450px){.provia-public-header .provia-partner-logo img{max-width:165px!important;max-height:46px!important}.provia-public-header .provia-nav{gap:15px!important}.provia-public-header .provia-nav button{font-size:12px!important}.provia-footer-premium img.footer-mark{width:125px!important;height:125px!important}}

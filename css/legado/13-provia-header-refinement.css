@@ -1,0 +1,75 @@
+
+/* REV22.6 - Refinamento exclusivo da composição do cabeçalho.
+   O fundo aprovado e o rodapé são preservados sem alterações. */
+.provia-public-header .provia-header-inner{
+  max-width:1440px!important;min-height:94px!important;
+  padding:16px 38px!important;gap:clamp(20px,3vw,54px)!important;
+  display:grid!important;grid-template-columns:minmax(190px,1fr) auto minmax(150px,1fr)!important;
+  align-items:center!important;flex-wrap:nowrap!important;
+}
+.provia-public-header .provia-partner{
+  grid-column:1!important;justify-self:start!important;display:flex!important;
+  border:0!important;background:transparent!important;padding:0!important;
+  max-width:260px!important;min-width:0!important;box-shadow:none!important;
+}
+.provia-public-header .provia-partner-logo{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  height:62px!important;min-width:0!important;max-width:245px!important;
+  padding:0!important;margin:0!important;border:0!important;background:transparent!important;
+}
+.provia-public-header .provia-partner-logo img{
+  display:block;object-fit:contain!important;object-position:left center!important;
+  max-width:245px!important;max-height:62px!important;width:auto!important;height:auto!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+.provia-public-header .provia-nav{
+  grid-column:2!important;justify-self:center!important;order:initial!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(18px,2.4vw,34px)!important;width:auto!important;margin:0!important;
+  padding:0!important;background:transparent!important;
+}
+.provia-public-header .provia-nav button{
+  font-family:inherit!important;font-size:14px!important;font-weight:600!important;
+  letter-spacing:.005em!important;line-height:1.25!important;
+  padding:12px 0!important;min-height:42px!important;border:0!important;
+  border-bottom:2px solid transparent!important;border-radius:0!important;
+  color:#30476b!important;background:transparent!important;box-shadow:none!important;
+  white-space:nowrap!important;
+}
+.provia-public-header .provia-nav button.active,
+.provia-public-header .provia-nav button:hover{
+  color:#0a5da7!important;border-bottom-color:#0b74c9!important;
+}
+.provia-public-header .provia-login{
+  grid-column:3!important;justify-self:end!important;order:initial!important;
+  margin:0!important;min-height:38px!important;min-width:0!important;
+  padding:9px 16px!important;border:1px solid #bed3ec!important;
+  border-radius:999px!important;background:#fff!important;color:#0c4d88!important;
+  font-size:12px!important;font-weight:700!important;line-height:1.2!important;
+  box-shadow:0 3px 12px rgba(13,56,112,.07)!important;white-space:nowrap!important;
+  transition:background .18s,border-color .18s,box-shadow .18s!important;
+}
+.provia-public-header .provia-login:hover{
+  background:#f0f7ff!important;border-color:#85b2df!important;
+  box-shadow:0 5px 15px rgba(13,56,112,.11)!important;transform:none!important;
+}
+@media(max-width:950px){
+  .provia-public-header .provia-header-inner{
+    grid-template-columns:minmax(170px,1fr) auto!important;gap:12px 18px!important;
+    padding:14px 24px!important;min-height:100px!important;
+  }
+  .provia-public-header .provia-partner{grid-column:1!important;grid-row:1!important;}
+  .provia-public-header .provia-login{grid-column:2!important;grid-row:1!important;}
+  .provia-public-header .provia-nav{
+    grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;
+    width:auto!important;gap:28px!important;
+  }
+}
+@media(max-width:530px){
+  .provia-public-header .provia-header-inner{padding:12px 16px!important;gap:8px 10px!important;}
+  .provia-public-header .provia-partner-logo{max-width:165px!important;height:48px!important;}
+  .provia-public-header .provia-partner-logo img{max-width:165px!important;max-height:48px!important;}
+  .provia-public-header .provia-login{font-size:11px!important;padding:8px 11px!important;}
+  .provia-public-header .provia-nav{gap:clamp(14px,4vw,28px)!important;}
+  .provia-public-header .provia-nav button{font-size:12px!important;padding:9px 0!important;}
+}

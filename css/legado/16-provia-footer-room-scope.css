@@ -1,0 +1,23 @@
+
+/* REV22.6: somente a pagina inicial exibe o rodape institucional completo. */
+.provia-footer-premium.provia-footer-room{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:12px 0 14px 16px!important;margin:0!important;min-height:0!important;
+  width:100%!important;text-align:left!important;overflow:visible!important;
+}
+.provia-footer-room .provia-footer-inner{max-width:none!important;margin:0!important;display:block!important}
+.provia-footer-room .provia-footer-brand{display:block!important;margin:0!important;max-width:none!important;text-align:left!important}
+.provia-footer-room .provia-footer-logo-card{
+  width:44px!important;height:44px!important;max-width:44px!important;min-width:0!important;
+  margin:0!important;padding:0!important;display:flex!important;flex:0 0 44px!important;
+  justify-content:flex-start!important;align-items:center!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.provia-footer-room img.footer-mark{
+  width:44px!important;height:44px!important;max-width:44px!important;
+  object-fit:contain!important;margin:0!important;opacity:.65!important;filter:none!important;
+}
+.provia-footer-room .provia-footer-copy,
+.provia-footer-room .provia-footer-divider,
+.provia-footer-room .footer-meta{display:none!important}
+@media(max-width:480px){.provia-footer-premium.provia-footer-room{padding-left:12px!important}}

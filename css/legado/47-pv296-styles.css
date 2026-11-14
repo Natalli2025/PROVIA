@@ -1,0 +1,12 @@
+
+/* Pictogramas vetoriais de volume sutil, sem imagens externas e sem dependências. */
+.pv296-icon{width:60px;height:60px;flex:0 0 60px;border-radius:17px;display:inline-flex;align-items:center;justify-content:center;position:relative;color:white;background:linear-gradient(145deg,var(--pv296-second,#2D87C8),var(--pv296-main,#075BA5));box-shadow:inset 0 2px 2px #ffffff50,inset 0 -3px 5px #001b4035,0 8px 15px #071d3a35;border:1px solid #ffffff55}
+.pv296-icon svg{width:85%;height:85%;filter:drop-shadow(0 1px 1px #001b3a3b)}
+.pv296-icon-sm{width:43px;height:43px;flex:0 0 43px;border-radius:12px;box-shadow:inset 0 2px 2px #ffffff50,0 5px 11px #071d3a38}
+.pv296-detail .pv295-hero{background:linear-gradient(120deg,var(--pv296-main,#075BA5),var(--pv296-second,#2D87C8))}
+.pv296-detail .pv295-identity{gap:14px}
+.pv296-detail .pv295-num{color:var(--pv296-main,#075BA5)}
+.pv296-detail .pv295-course{color:var(--pv296-main,#075BA5)}
+.pv296-detail .pv295-dot{background:var(--pv296-accent,#D40B30);box-shadow:0 0 0 2px var(--pv296-accent,#D40B30)}
+.pv28-card .pv29-art.demand .pv296-icon{margin-left:auto;transform:rotate(-5deg)}
+@media(max-width:520px){.pv296-icon{width:49px;height:49px;flex-basis:49px}.pv296-icon-sm{width:38px;height:38px;flex-basis:38px}}

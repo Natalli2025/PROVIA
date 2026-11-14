@@ -1,0 +1,17 @@
+
+.provia-room-theme-editor{margin-top:28px;border-top:1px solid #d9e4ee;padding-top:22px}.provia-room-theme-editor h4{margin:0 0 8px;font-size:19px}.provia-room-theme-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.provia-room-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.provia-room-theme-card{border:1px solid #d8e4ef;border-radius:14px;padding:15px;background:#fff}.provia-room-theme-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.provia-room-check{font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}.provia-room-theme-controls{display:flex;gap:16px;margin:14px 0}.provia-room-theme-controls label{display:flex;align-items:center;gap:8px;font-size:12px;flex:1}.provia-room-theme-controls input{width:48px;height:35px;border:1px solid #d4dfeb;border-radius:7px;padding:2px}.provia-room-theme-demo{background:color-mix(in srgb,var(--preview-a) 8%,white);border:1px solid color-mix(in srgb,var(--preview-a) 25%,white);border-radius:9px;padding:10px;display:flex;gap:9px;align-items:center}.provia-room-theme-demo span{font-size:12px;color:var(--preview-a);font-weight:700;flex:1}.provia-room-theme-demo b{font-size:11px;background:var(--preview-a);color:white;padding:7px;border-radius:6px}.provia-room-theme-demo i{height:21px;width:8px;border-radius:5px;background:var(--preview-b)}
+/* A personalização atua somente no conteúdo do cliente; nunca no rodapé oficial PROVIA. */
+#app > .wrap{--blue:var(--client-room-primary);--red:var(--client-room-accent);--inst-primary:var(--client-room-primary);--inst-accent:var(--client-room-accent);--inst-soft:var(--client-room-soft)}
+#app > .wrap .panel h2,#app > .wrap .panel h3,#app > .wrap .landing-title{color:var(--client-room-primary)}
+#app > .wrap .btn:not(.ghost),#app > .wrap button.btn:not(.ghost){background:var(--client-room-primary);border-color:var(--client-room-primary)}
+#app > .wrap .btn.ghost{color:var(--client-room-primary);border-color:var(--client-room-primary)}
+#app > .wrap .tag.good{border-color:var(--client-room-accent)}
+#app > .wrap .panel{border-top-color:var(--client-room-primary)}
+#app > .wrap .journey-card{border-top-color:var(--client-room-primary)}
+#app > .wrap .journey-card:nth-child(2){border-top-color:var(--client-room-accent)}
+#app > .wrap .landing-stat b{color:var(--client-room-primary)}
+#app > .wrap .hero{background:linear-gradient(125deg,color-mix(in srgb,var(--client-room-primary) 72%,#152342),var(--client-room-primary))}
+#app > .wrap .hero .btn{border-color:white}
+/* Navigation belonging to the institution; the official PROVIA logo and its containers remain untouched. */
+#app header .btn:not(.ghost){background:var(--client-room-primary);border-color:var(--client-room-primary)}
+@media(max-width:760px){.provia-room-theme-grid{grid-template-columns:1fr}.provia-room-theme-controls{flex-wrap:wrap}}

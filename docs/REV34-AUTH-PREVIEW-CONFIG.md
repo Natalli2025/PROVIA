@@ -30,7 +30,7 @@ O build exige ambiente REV.34 e URL Auth compatível com a filha. Somente a URL 
 
 ## Validação pendente
 
-Testes locais usam chaves Ed25519 efêmeras para verificar assinatura real, expiração, issuer e audience. Login real, Administração Global e logout foram demonstrados/confirmados pelo usuário; sessão após recarga e login de cada perfil ainda não foram confirmados. ALFA/BETA e demais perfis foram validados via SQL na branch temporária.
+Testes locais usam chaves Ed25519 efêmeras para verificar assinatura real, expiração, issuer e audience. Login real, Administração Global, logout e sessão após F5 foram demonstrados/confirmados pelo usuário. Login de cada perfil não administrador ainda não foi confirmado. ALFA/BETA e demais perfis foram validados via SQL na branch temporária.
 
 Grants efetivos do papel de conexão e origem exata do Preview foram verificados/configurados. Não usar provia_backend_login (BYPASSRLS). Não remover o schema neon_auth da mãe nem o backup da filha.
 

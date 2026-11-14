@@ -4,7 +4,7 @@ Atualizado em 14/11/2026. Este documento consolida o estado atual; relatórios a
 
 | Frente | Implementado/verificado | Pendente |
 | --- | --- | --- |
-| Neon Auth | Login e Administração Global demonstrados pelo usuário; logout confirmado; assinaturas JWT e isolamento testados | Sessão após recarga e login real de cada perfil |
+| Neon Auth | Login e Administração Global demonstrados pelo usuário; logout e sessão após F5 confirmados; assinaturas JWT e isolamento testados | Login real de cada perfil não administrador |
 | Vercel | Preview isolado com variáveis da branch; banco com papel sem BYPASSRLS; nenhum merge em main | Homologação completa pelo navegador |
 | REST demandas | GET paginado/detalhe protegido; RLS de leitura na homologação | Exercício HTTP com contas reais; criação e transições de status |
 | Perfis | SQL: ALFA/BETA, admin global/institucional, coordenador, professor, aluno, vínculo inativo, usuário suspenso, instituição inativa, colaborador e organização externa sem vínculo | Portal externo e permissões específicas de organizações; testes de cada conta no navegador |

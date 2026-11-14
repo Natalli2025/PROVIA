@@ -28150,7 +28150,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
 
   // src/auth/neon-auth.js
-  var PROVIA_AUTH_URL = "https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth";
+  var PROVIA_AUTH_URL = "https://ep-spring-dew-b5fekedu.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth";
   var authClient = createAuthClient2(PROVIA_AUTH_URL, {
     fetchOptions: {
       credentials: "include"

@@ -1,7 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {createNeonTokenVerifier}=require('../src/server/neon-session');
-const env={PROVIA_AUTH_ISSUER:'https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth',PROVIA_AUTH_AUDIENCE:'provia',PROVIA_AUTH_JWKS_URL:'https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth/jwks'};
+const base='https://ep-spring-dew-b5fekedu.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth';
+const env={PROVIA_ENV:'develop-rev34',PROVIA_NEON_BRANCH_ID:'br-lively-cloud-b53hds9q',NEON_AUTH_BASE_URL:base,PROVIA_AUTH_ISSUER:base,PROVIA_AUTH_AUDIENCE:'provia',PROVIA_AUTH_JWKS_URL:base+'/.well-known/jwks.json'};
 const user='11111111-1111-4111-8111-111111111111';
 test('falha sem configuracao explicita de verificacao',()=>assert.throws(()=>createNeonTokenVerifier({}),/NAO_CONFIGURADA/));
 test('rejeita JWKS de dominio diferente',()=>assert.throws(()=>createNeonTokenVerifier({...env,PROVIA_AUTH_JWKS_URL:'https://attacker.invalid/jwks'}),/ORIGEM_INVALIDA/));

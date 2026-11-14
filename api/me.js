@@ -1,108 +1,17 @@
-
+'use strict';
 const { Client } = require('pg');
-const { createRemoteJWKSet, jwtVerify } = require('jose');
-
-let jwks;
-let jwksSource;
-
+const { verificarToken } = require('./_auth');
+const { validateRev34Environment } = require('../src/server/rev34-environment');
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-
-  // Permitir somente GET
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
-
-    return res.status(405).json({
-      ok: false,
-      erro: 'Método não permitido'
-    });
+    return res.status(405).json({ ok: false, erro: 'Metodo nao permitido' });
   }
-
-  // Verificar configurações obrigatórias
-  if (
-    !process.env.NEON_AUTH_BASE_URL ||
-    !process.env.DATABASE_URL
-  ) {
-    return res.status(503).json({
-      ok: false,
-      erro: 'Serviço não configurado'
-    });
-  }
-
-  // Exigir token Bearer
-  const authorization = req.headers.authorization || '';
-  const match = /^Bearer ([^\s]+)$/i.exec(authorization);
-
-  if (!match) {
-    return res.status(401).json({
-      ok: false,
-      erro: 'Token de autenticação ausente'
-    });
-  }
-
+  if (!validateRev34Environment().ok) return res.status(503).json({ ok: false, erro: 'Ambiente nao homologado' });
   let authId;
-
-  // ETAPA 1 - Validar JWT do Neon Auth
-  try {
-    const authBase = new URL(
-      process.env.NEON_AUTH_BASE_URL
-    );
-
-    if (authBase.protocol !== 'https:') {
-      throw new Error('URL de autenticação inválida');
-    }
-
-    const origin = authBase.origin;
-
-    const jwksUrl = new URL(
-      authBase.pathname.replace(/\/$/, '') +
-        '/.well-known/jwks.json',
-      origin
-    );
-
-    if (!jwks || jwksSource !== jwksUrl.href) {
-      jwks = createRemoteJWKSet(jwksUrl);
-      jwksSource = jwksUrl.href;
-    }
-
-    const { payload } = await jwtVerify(
-      match[1],
-      jwks,
-      {
-        issuer: origin,
-        audience: origin,
-        algorithms: ['EdDSA'],
-        clockTolerance: 5
-      }
-    );
-
-    // Validar identidade UUID
-    if (
-      typeof payload.sub !== 'string' ||
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-        payload.sub
-      )
-    ) {
-      return res.status(401).json({
-        ok: false,
-        erro: 'Identidade inválida'
-      });
-    }
-
-    authId = payload.sub;
-
-  } catch (error) {
-    console.error(
-      'PROVIA Auth: falha na validação JWT:',
-      error.name
-    );
-
-    return res.status(401).json({
-      ok: false,
-      erro: 'Token inválido ou expirado'
-    });
-  }
-
+  try { authId = await verificarToken(req); }
+  catch (error) { return res.status(error.status || 503).json({ ok: false, erro: error.message }); }
   // ETAPA 2 - Conectar ao Neon PostgreSQL
   const client = new Client({
     connectionString: process.env.DATABASE_URL,

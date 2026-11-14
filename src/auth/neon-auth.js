@@ -1,9 +1,8 @@
 
 import { createAuthClient } from "@neon/auth";
 
-// PROVIA REV.33 — Integração Neon Managed Auth
-const PROVIA_AUTH_URL =
-  "https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth";
+// REV.34: public URL validated at build time.
+const PROVIA_AUTH_URL = __PROVIA_AUTH_URL__;
 
 const authClient = createAuthClient(PROVIA_AUTH_URL, {
   fetchOptions: {

@@ -4,7 +4,7 @@
   "private": true,
   "description": "PROVIA REV.34 - desenvolvimento isolado da V1.0",
   "scripts": {
-    "build": "esbuild src/auth/neon-auth.js --bundle --format=iife --platform=browser --outfile=js/neon-auth.bundle.js",
+    "build": "node scripts/build-auth.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

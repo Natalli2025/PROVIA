@@ -1,33 +1,27 @@
 'use strict';
-
-// REV.34: nunca permitir que uma rota nova use DATABASE_URL sem isolamento verificado.
-// O identificador de branch é declarado explicitamente na configuração da Vercel.
-const REV34_BRANCH_ID = 'br-wandering-rain-b555ej81';
-
+const { REV34_BRANCH_ID, HOMOLOG_BRANCH_ID, getRev34Profile, getRev34AuthUrl } = require('./rev34-profile');
 function validateRev34Environment(env = process.env) {
-  if (env.PROVIA_ENV !== 'develop-rev34') {
-    return { ok: false, code: 'ENVIRONMENT_NOT_ISOLATED' };
-  }
-  if (env.PROVIA_NEON_BRANCH_ID !== REV34_BRANCH_ID) {
-    return { ok: false, code: 'NEON_BRANCH_NOT_VERIFIED' };
-  }
-  if (typeof env.DATABASE_URL !== 'string' || !env.DATABASE_URL.trim()) {
-    return { ok: false, code: 'DATABASE_URL_MISSING' };
-  }
-  let url;
+  let profile;
+  try { profile = getRev34Profile(env); }
+  catch (error) { return { ok: false, code: error.message }; }
+  if (typeof env.DATABASE_URL !== 'string' || !env.DATABASE_URL.trim()) return { ok: false, code: 'DATABASE_URL_MISSING' };
   try {
-    url = new URL(env.DATABASE_URL);
-  } catch {
-    return { ok: false, code: 'DATABASE_URL_INVALID' };
+    const url = new URL(env.DATABASE_URL);
+    const hosts = [profile.endpoint, profile.endpoint + '-pooler'].map(e => e + '.c-7.us-east-2.aws.neon.tech');
+    if (!['postgres:', 'postgresql:'].includes(url.protocol) || !hosts.includes(url.hostname) ||
+        url.pathname !== '/neondb' || decodeURIComponent(url.username) !== 'provia_backend' ||
+        url.hash || (url.port && url.port !== '5432')) throw new Error('invalid');
+    for (const key of url.searchParams.keys()) {
+      if (!['sslmode', 'channel_binding'].includes(key)) throw new Error('invalid');
+    }
+    if (url.searchParams.getAll('sslmode').length !== 1 ||
+        !['require', 'verify-full'].includes(url.searchParams.get('sslmode'))) throw new Error('invalid');
+  } catch { return { ok: false, code: 'DATABASE_URL_INVALID' }; }
+  if (profile.authUrl) {
+    try { getRev34AuthUrl(env); }
+    catch { return { ok: false, code: 'AUTH_BRANCH_MISMATCH' }; }
   }
-  if (!['postgres:', 'postgresql:'].includes(url.protocol) ||
-      !url.hostname.endsWith('.neon.tech') ||
-      !url.username || !url.pathname || url.pathname === '/') {
-    return { ok: false, code: 'DATABASE_URL_INVALID' };
-  }
-  // Env vars alone are not cryptographic proof of a branch: verify connection
-  // against Neon API / branch endpoint before deploying any write route.
-  return { ok: true, branchId: REV34_BRANCH_ID };
+  // Configuration guard only; live grants and authorization still need testing.
+  return { ok: true, branchId: env.PROVIA_NEON_BRANCH_ID };
 }
-
-module.exports = { REV34_BRANCH_ID, validateRev34Environment };
+module.exports = { REV34_BRANCH_ID, HOMOLOG_BRANCH_ID, validateRev34Environment };

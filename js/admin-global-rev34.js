@@ -5,6 +5,8 @@
   const panels = Array.from(document.querySelectorAll('section.panel'));
   let authorized = false;
   let requestNumber = 0;
+  let rowsCache = [];
+  let writeEnabled = false;
   const setStatus = message => { $('connection').textContent = message; };
   const showAlert = message => { $('alert').hidden = !message; $('alert').textContent = message || ''; };
   const showPrivate = visible => {
@@ -12,6 +14,8 @@
     if (!visible) {
       $('institution-rows').replaceChildren();
       $('stats').replaceChildren();
+      $('institution-form').hidden = true;
+      $('new-institution').hidden = true;
     }
   };
   const cell = (tr, value) => {
@@ -21,6 +25,7 @@
   };
   const render = rows => {
     const body = $('institution-rows');
+    rowsCache = rows;
     body.replaceChildren();
     $('stats').replaceChildren();
     const stat = document.createElement('div');
@@ -34,7 +39,7 @@
     if (!rows.length) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
-      td.colSpan = 3;
+      td.colSpan = 4;
       td.textContent = 'Nenhuma instituição cadastrada.';
       tr.append(td);
       body.append(tr);
@@ -45,6 +50,14 @@
       cell(tr, item.nome || item.nome_fantasia);
       cell(tr, item.sigla);
       cell(tr, item.status);
+      const actions = document.createElement('td');
+      if (writeEnabled && item.id) {
+        const edit = document.createElement('button');
+        edit.type = 'button'; edit.textContent = 'Editar';
+        edit.addEventListener('click', () => openForm(item));
+        actions.append(edit);
+      }
+      tr.append(actions);
       body.append(tr);
     }
   };
@@ -80,6 +93,7 @@
       }
       if (!Array.isArray(data.instituicoes)) throw new Error('Invalid response');
       authorized = true;
+      writeEnabled = false;
       render(data.instituicoes);
       showPrivate(true);
       setStatus('Conectado · Administração Global');
@@ -89,6 +103,45 @@
       showAlert('Não foi possível carregar os dados. Tente novamente.');
     }
   }
+  function openForm(item = {}) {
+    if (!authorized || !writeEnabled) return;
+    $('institution-id').value = item.id || '';
+    $('institution-name').value = item.nome || '';
+    $('institution-acronym').value = item.sigla || '';
+    $('institution-cnpj').value = item.cnpj || '';
+    $('institution-type').value = item.tipo || 'FACULDADE';
+    $('institution-status').value = item.status || 'ATIVA';
+    $('form-title').textContent = item.id ? 'Editar instituição' : 'Cadastrar instituição';
+    $('institution-form').hidden = false;
+  }
+  $('new-institution').addEventListener('click', () => openForm());
+  $('cancel-institution').addEventListener('click', () => { $('institution-form').hidden = true; });
+  $('institution-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!authorized || !writeEnabled) return;
+    const submit = $('save-institution');
+    submit.disabled = true;
+    try {
+      const token = await window.PROVIA_NEON_AUTH.token();
+      if (!token) throw Error('Sessão expirada');
+      const body = {
+        id: $('institution-id').value || null,
+        nome: $('institution-name').value,
+        sigla: $('institution-acronym').value,
+        cnpj: $('institution-cnpj').value,
+        tipo: $('institution-type').value,
+        status: $('institution-status').value
+      };
+      const response = await fetch('/api/admin-instituicoes-salvar', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body), cache: 'no-store'
+      });
+      if (!response.ok) throw Error('Operação não autorizada ou indisponível');
+      $('institution-form').hidden = true;
+      await load();
+    } catch { showAlert('Não foi possível salvar. A operação exige homologação e autorização no servidor.'); }
+    finally { submit.disabled = false; }
+  });
   tabs.forEach(button => button.addEventListener('click', () => {
     if (!authorized) return;
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));

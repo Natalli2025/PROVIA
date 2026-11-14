@@ -36,3 +36,16 @@ test('global admin UI does not show protected data before authorization', () => 
  assert.match(js,/data\.admin_global !== true/);
  assert.match(js,/requestNumber/);
 });
+
+test('global audit API is protected and query uses bounded SQL function', () => {
+ const api=fs.readFileSync(path.join(root,'api/admin-instituicoes-auditoria.js'),'utf8');
+ const sql=fs.readFileSync(path.join(root,'migrations/rev34-admin-instituicoes-gestao.sql'),'utf8');
+ assert.doesNotThrow(() => execFileSync(process.execPath, ['--check', path.join(root,'api/admin-instituicoes-auditoria.js')]));
+ assert.match(api,/verificarToken\(req\)/);
+ assert.match(api,/validateRev34Environment\(\)/);
+ assert.match(api,/SET LOCAL ROLE provia_api/);
+ assert.match(api,/rev34_admin_consultar_auditoria_instituicoes/);
+ assert.match(sql,/p_limite > 100/);
+ assert.match(sql,/usuario_e_admin_global\(\)/);
+ assert.match(sql,/REVOKE ALL ON FUNCTION provia.rev34_admin_consultar_auditoria_instituicoes/);
+});

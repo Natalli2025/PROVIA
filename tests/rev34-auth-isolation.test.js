@@ -47,6 +47,18 @@ test('configuration cannot fetch another JWKS or accept REV33 issuer', () => {
   }
 });
 
+test('alternate issuer is explicit and restricted to same homologation branch', async () => {
+  const keys = await generateKeyPair('EdDSA');
+  const origin = new URL(base).origin;
+  const token = await new SignJWT({ sub: '11111111-1111-4111-8111-111111111111',
+    iss: origin, aud: env.PROVIA_AUTH_AUDIENCE, exp: Math.floor(Date.now()/1000)+60 })
+    .setProtectedHeader({ alg: 'EdDSA' }).sign(keys.privateKey);
+  await assert.rejects(() => createNeonTokenVerifier(env, { keyset: keys.publicKey })('Bearer '+token));
+  const verifier = createNeonTokenVerifier({ ...env, PROVIA_AUTH_ISSUER_ALT: origin }, { keyset: keys.publicKey });
+  assert.equal((await verifier('Bearer '+token)).authUserId, '11111111-1111-4111-8111-111111111111');
+  assert.throws(() => createNeonTokenVerifier({ ...env, PROVIA_AUTH_ISSUER_ALT: 'https://rev33.invalid' }));
+});
+
 test('API rejects missing configuration or token without accessing database', async () => {
   const keys = Object.keys(env).concat('VERCEL_ENV');
   const before = Object.fromEntries(keys.map(key => [key, process.env[key]]));

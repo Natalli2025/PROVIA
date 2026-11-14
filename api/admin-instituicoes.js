@@ -111,6 +111,7 @@ return res.status(200).json({
   modulo: 'Administracao Global',
   admin_global: true,
   total: resultadoInstituicoes.rows.length,
+  escrita_habilitada: process.env.PROVIA_ENV === 'develop-rev34' && process.env.VERCEL_ENV !== 'production' && process.env.PROVIA_ADMIN_INSTITUICOES_WRITE_ENABLED === 'true',
   instituicoes: resultadoInstituicoes.rows
 });
 

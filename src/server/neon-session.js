@@ -1,7 +1,7 @@
 'use strict';
 const {jwtVerify,createRemoteJWKSet}=require('jose');
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const DEFAULT_AUTH_URL='https://ep-icy-resonance-b5tm0osr.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth';
+
 /**
  * Server-side JWT verifier. Issuer, audience and JWKS URL MUST be explicitly
  * confirmed against the deployed Neon Auth configuration before enabling routes.
@@ -16,7 +16,7 @@ function createNeonTokenVerifier(env=process.env,dependencies={}) {
       typeof jwksUrl!=='string'||!jwksUrl.startsWith('https://'))
     throw new Error('NEON_AUTH_VERIFICACAO_NAO_CONFIGURADA');
   const issuerUrl=new URL(issuer),jwks=new URL(jwksUrl);
-  if (issuerUrl.origin!==new URL(DEFAULT_AUTH_URL).origin || jwks.origin!==issuerUrl.origin ||
+  if (!issuerUrl.hostname.endsWith('.neonauth.c-7.us-east-2.aws.neon.tech') || jwks.origin!==issuerUrl.origin ||
       jwks.username || jwks.password || issuerUrl.username || issuerUrl.password)
     throw new Error('NEON_AUTH_ORIGEM_INVALIDA');
   const verify=dependencies.jwtVerify||jwtVerify;

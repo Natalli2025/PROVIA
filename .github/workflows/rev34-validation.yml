@@ -2,11 +2,9 @@ name: REV34 - Validacao isolada
 
 on:
   push:
-    branches:
-      - develop-rev34
+    branches: [develop-rev34, rev34-modularizacao-validacao]
   pull_request:
-    branches:
-      - develop-rev34
+    branches: [develop-rev34, rev34-modularizacao-validacao]
   workflow_dispatch:
 
 permissions:
@@ -23,16 +21,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Node.js 22
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - name: Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: '22'
-      - name: Instalar dependencias
-        run: npm install --no-audit --no-fund
-      - name: Executar testes
+          node-version: '24'
+          cache: npm
+      - name: Instalar dependencias fixadas
+        run: npm ci --no-audit --no-fund
+      - name: Executar testes locais
         run: npm test
-      - name: Validar build
+      - name: Validar build publico da homologacao
+        env:
+          PROVIA_ENV: develop-rev34
+          PROVIA_NEON_BRANCH_ID: br-lively-cloud-b53hds9q
+          NEON_AUTH_BASE_URL: https://ep-spring-dew-b5fekedu.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth
         run: npm run build

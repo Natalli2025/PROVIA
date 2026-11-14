@@ -1,9 +1,9 @@
 # REV.34 — RLS de leitura de demandas
 
 Migration candidata: `migrations/rev34-demandas-select-rls.sql`.
-Testes reproduzíveis: `tests/integration/rev34-demandas-rls.sql`.
+Testes reproduzíveis: `tests/integration/rev34-demandas-rls.sql` e `tests/integration/rev34-demandas-rls-perfis.sql`.
 
-Aplicada exclusivamente na branch temporária `rev34-rls-demandas-validacao-20261114` (`br-soft-shape-b5roshjq`), filha da homologação `br-lively-cloud-b53hds9q`. Não aplicada em develop-rev34, homologação, REV.33 ou produção.
+Aplicada primeiro na branch temporária `rev34-rls-demandas-validacao-20261114` (`br-soft-shape-b5roshjq`), filha da homologação `br-lively-cloud-b53hds9q`. Após os testes, aplicada também na homologação. Não aplicada em develop-rev34, REV.33 ou produção.
 
 ## Regras
 
@@ -30,14 +30,19 @@ Cinco demandas sintéticas por transação: própria ALFA, de outro solicitante 
 | Vínculo inativo | 0 | 0 |
 | Sem identidade | 0 | 0 |
 | Admin global | 5 | 5 |
+| Admin institucional ALFA | 2 | 2 |
+| Usuário suspenso | 0 | 0 |
+| Instituição inativa | 0 | 0 |
+| Colaborador sem concessão | 0 | 0 |
+| Organização externa sem vínculo institucional | 0 | 0 |
 
-Após testes: zero fixtures persistidas; provia_api sem INSERT/UPDATE/DELETE. Banco usado pelo Preview continua sem SELECT em demandas e sem essa migration, confirmado por consulta.
+Após testes: zero fixtures persistidas; provia_api sem INSERT/UPDATE/DELETE. Banco usado pelo Preview agora tem SELECT sob RLS, confirmado por consulta; segue sem escrita e sem demandas de teste.
 
 ## Limites e sequência
 
 SQL de integração foi testado via ferramentas Neon com contexto controlado sob provia_api. Não equivale a JWT dos professores ou ao fluxo HTTP completo. A migration não é idempotente: o segundo uso deve ser recusado, não substituir políticas silenciosamente.
 
-Próxima etapa: revisar o contrato (especialmente leitura de próprios dados), aplicar a migration no banco de homologação e implementar somente GET com validação JWT, configuração isolada, transação com SET LOCAL ROLE e identidade verificada. POST e demais métodos de escrita devem continuar desativados. Testar escopo, paginação e rejeição cross-tenant antes de publicar.
+GET implementado com validação JWT, configuração isolada, transação READ ONLY com SET LOCAL ROLE e identidade verificada. POST e demais métodos de escrita continuam desativados. Falta exercício HTTP autenticado com cada perfil real e fluxo próprio para organizações externas.
 
 O processo de criar um endpoint de compute pode consumir cota do Neon. A branch temporária foi preservada para inspeção; não foi excluída automaticamente.
 

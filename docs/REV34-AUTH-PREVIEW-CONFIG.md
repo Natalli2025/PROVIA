@@ -1,6 +1,6 @@
 # REV.34 — preparação do Preview isolado
 
-Estado: alterações locais; sem deploy ou mudança de variáveis remotas. Branch Git destinada ao Preview: `rev34-modularizacao-validacao`.
+Estado: configuração aplicada no Preview isolado. Branch Git: `rev34-modularizacao-validacao`. Ver docs/REV34-STATUS-INTEGRACAO.md para evidências e pendências.
 
 ## Configuração obrigatória
 
@@ -11,8 +11,10 @@ Estado: alterações locais; sem deploy ou mudança de variáveis remotas. Branc
 | NEON_AUTH_BASE_URL | `https://ep-spring-dew-b5fekedu.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth` |
 | DATABASE_URL | Segredo da filha, banco neondb, papel provia_backend, host ep-spring-dew-b5fekedu.c-7.us-east-2.aws.neon.tech e sslmode=require ou verify-full |
 | PROVIA_AUTH_JWKS_URL | NEON_AUTH_BASE_URL + `/.well-known/jwks.json` |
-| PROVIA_AUTH_ISSUER | Confirmar por login real; sem valor presumido |
-| PROVIA_AUTH_AUDIENCE | Confirmar por login real; sem valor presumido |
+| PROVIA_AUTH_ISSUER | URL completa NEON_AUTH_BASE_URL |
+| PROVIA_AUTH_ISSUER_ALT | Origem HTTPS da mesma URL (sem /neondb/auth) |
+| PROVIA_AUTH_AUDIENCE | Origem HTTPS da mesma URL |
+| PROVIA_DEMANDAS_READ_ENABLED | true exclusivamente no Preview REV.34, após migration RLS |
 
 Configurar apenas Preview e apenas a branch Git indicada. Não adicionar nem sobrescrever valores de Production ou develop-rev33.
 
@@ -24,13 +26,13 @@ O build exige ambiente REV.34 e URL Auth compatível com a filha. Somente a URL 
 - Perfil consulta banco somente após validação da configuração de isolamento e do token.
 - Banco aceita somente endpoints explicitamente inventariados, usuário provia_backend, banco neondb e TLS obrigatório. Parâmetros que poderiam trocar host, usuário ou banco são rejeitados.
 - Produção é recusada pelo perfil REV.34. Nenhum fallback de Auth para REV.33.
-- Rotas de demandas permanecem desativadas até homologação de autorização e RLS.
+- Demandas: somente GET sob RLS e flag explícita; escrita permanece desativada.
 
 ## Validação pendente
 
-Testes locais usam chaves Ed25519 efêmeras para verificar assinatura real, expiração, issuer e audience. Não são tokens emitidos pelo Neon. Ainda falta login real em conta de homologação, sessão após recarga, logout e autorização ALFA/BETA.
+Testes locais usam chaves Ed25519 efêmeras para verificar assinatura real, expiração, issuer e audience. Login real, Administração Global e logout foram demonstrados/confirmados pelo usuário; sessão após recarga e login de cada perfil ainda não foram confirmados. ALFA/BETA e demais perfis foram validados via SQL na branch temporária.
 
-Antes do Preview: confirmar grants efetivos do papel de conexão, registrar a origem exata do Preview no Auth da filha e confirmar claims de um token real sem imprimir senha/token. Não usar provia_backend_login (BYPASSRLS). Não remover o schema neon_auth da mãe nem o backup da filha.
+Grants efetivos do papel de conexão e origem exata do Preview foram verificados/configurados. Não usar provia_backend_login (BYPASSRLS). Não remover o schema neon_auth da mãe nem o backup da filha.
 
 Para validar build localmente, definir apenas as três primeiras variáveis da tabela no processo e executar `npm run build`. Não é necessário fornecer DATABASE_URL ou credenciais para compilar o frontend.
 

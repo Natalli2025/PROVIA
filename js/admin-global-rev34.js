@@ -16,6 +16,8 @@
       $('stats').replaceChildren();
       $('institution-form').hidden = true;
       $('new-institution').hidden = true;
+      $('load-audit').hidden = true;
+      $('audit-rows').replaceChildren();
     }
   };
   const cell = (tr, value) => {
@@ -95,6 +97,8 @@
       authorized = true;
       writeEnabled = data.escrita_habilitada === true;
       $('new-institution').hidden = !writeEnabled;
+      $('load-audit').hidden = !writeEnabled;
+      $('audit-notice').hidden = writeEnabled;
       $('write-notice').hidden = writeEnabled;
       render(data.instituicoes);
       showPrivate(true);
@@ -143,6 +147,40 @@
       await load();
     } catch { showAlert('Não foi possível salvar. A operação exige homologação e autorização no servidor.'); }
     finally { submit.disabled = false; }
+  });
+  $('load-audit').addEventListener('click', async () => {
+    if (!authorized || !writeEnabled) return;
+    const current = requestNumber;
+    const button = $('load-audit');
+    button.disabled = true;
+    try {
+      const token = await window.PROVIA_NEON_AUTH.token();
+      if (!token) throw Error('Sessão expirada');
+      const response = await fetch('/api/admin-instituicoes-auditoria', {
+        headers: { Authorization: 'Bearer ' + token }, cache: 'no-store'
+      });
+      if (!response.ok) throw Error('Consulta indisponível');
+      const data = await response.json();
+      if (current !== requestNumber || !authorized) return;
+      if (!data.ok || !Array.isArray(data.eventos)) throw Error('Resposta inválida');
+      const body = $('audit-rows');
+      body.replaceChildren();
+      if (!data.eventos.length) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4; td.textContent = 'Nenhum evento registrado.';
+        tr.append(td); body.append(tr);
+      }
+      for (const evento of data.eventos) {
+        const tr = document.createElement('tr');
+        cell(tr, evento.criado_em ? new Date(evento.criado_em).toLocaleString('pt-BR') : null);
+        cell(tr, evento.operacao);
+        cell(tr, evento.instituicao_id);
+        cell(tr, evento.ator_auth_id);
+        body.append(tr);
+      }
+    } catch { showAlert('Não foi possível consultar a auditoria. Verifique a homologação do ambiente.'); }
+    finally { button.disabled = false; }
   });
   tabs.forEach(button => button.addEventListener('click', () => {
     if (!authorized) return;

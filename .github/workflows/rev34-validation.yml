@@ -2,9 +2,9 @@ name: REV34 - Validacao isolada
 
 on:
   push:
-    branches: [develop-rev34, rev34-modularizacao-validacao]
+    branches: [develop-rev34, rev34-modularizacao-validacao, rev34-organizacoes-externas-preparacao]
   pull_request:
-    branches: [develop-rev34, rev34-modularizacao-validacao]
+    branches: [develop-rev34, rev34-modularizacao-validacao, rev34-organizacoes-externas-preparacao]
   workflow_dispatch:
 
 permissions:

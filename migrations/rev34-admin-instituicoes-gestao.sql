@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS provia.admin_instituicoes_auditoria (
  criado_em timestamptz NOT NULL DEFAULT now()
 );
 REVOKE ALL ON provia.admin_instituicoes_auditoria FROM PUBLIC, provia_api;
+ALTER TABLE provia.admin_instituicoes_auditoria ENABLE ROW LEVEL SECURITY;
+ALTER TABLE provia.admin_instituicoes_auditoria FORCE ROW LEVEL SECURITY;
 CREATE OR REPLACE FUNCTION provia.rev34_admin_salvar_instituicao(
  p_id uuid, p_nome text, p_sigla text, p_cnpj text, p_tipo text, p_status text
 ) RETURNS uuid

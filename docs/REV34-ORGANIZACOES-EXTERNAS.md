@@ -22,3 +22,17 @@ Este módulo não publica rotas HTTP, não altera RLS e não concede SELECT às 
 6. Executar `npm test` e GitHub Actions da branch; não considerar esta etapa homologada antes disso.
 
 Nenhum dado foi escrito no banco. Não há merge ou deploy.
+
+
+## Decisão aprovada em 14/11/2026 — dupla aprovação
+A organização externa depende de duas aprovações sucessivas:
+1. Administrador Global da PROVIA: aprova ou rejeita o pedido inicial.
+2. Administrador da instituição de destino: aprova ou rejeita apenas o vínculo com sua própria instituição.
+
+A máquina de estados pura está em `src/server/aprovacao-organizacoes-externas.js`, com estados PENDENTE_GLOBAL, PENDENTE_INSTITUICAO, APROVADA, REJEITADA_GLOBAL e REJEITADA_INSTITUICAO. Rejeições são terminais nesta versão. Testes em `tests/aprovacao-organizacoes-externas.test.js`.
+
+**Atenção à modelagem:** o status da organização existente só admite PENDENTE, ATIVA, INATIVA. Os novos estados de aprovação **não** devem ser gravados diretamente nessa coluna. É necessária uma tabela de solicitações/vínculos por instituição com trilha de auditoria, responsáveis e timestamps, especialmente porque a mesma organização pode solicitar acesso a mais de uma instituição. A organização não deve se tornar globalmente ATIVA para todas as instituições apenas porque uma aprovou. Também é necessário decidir a governança de representantes e convites.
+
+## Evidência de CI
+GitHub Actions: https://github.com/Natalli2025/PROVIA/actions/runs/43634807679
+Resultado: 91 testes aprovados, zero falhas, build aprovado. Testes são unitários e de build, sem migração SQL, sem banco, sem deploy e sem homologação real do fluxo.

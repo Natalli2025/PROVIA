@@ -49,3 +49,14 @@ test('global audit API is protected and query uses bounded SQL function', () => 
  assert.match(sql,/usuario_e_admin_global\(\)/);
  assert.match(sql,/REVOKE ALL ON FUNCTION provia.rev34_admin_consultar_auditoria_instituicoes/);
 });
+
+test('global dashboard only shows real institution counts after authenticated response', () => {
+ const html=fs.readFileSync(path.join(root,'admin-global-rev34.html'),'utf8');
+ const js=fs.readFileSync(path.join(root,'js/admin-global-rev34.js'),'utf8');
+ const css=fs.readFileSync(path.join(root,'css/admin-global-rev34.css'),'utf8');
+ assert.match(html,/id="overview-institutions">—/);
+ assert.match(js,/overview-institutions'\)\.textContent = String\(rows.length\)/);
+ assert.match(js,/overview-institutions'\)\.textContent = '—'/);
+ assert.match(css,/\.overview-grid/);
+ assert.match(css,/@media\(max-width:640px\)/);
+});

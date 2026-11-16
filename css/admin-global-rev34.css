@@ -38,3 +38,19 @@
 .hero-banner span{font-size:12px;font-weight:800;letter-spacing:.12em;color:#b9d8ff}
 @media(max-width:950px){.app-shell{grid-template-columns:1fr}.app-sidebar{position:static;height:auto;padding:12px 16px}.app-sidebar .brand{padding:4px}.sidebar-label,.sidebar-footer{display:none}.sidebar-nav{flex-direction:row;flex-wrap:wrap}.sidebar-nav button{padding:10px}.topbar{padding:16px 20px}}
 @media(max-width:640px){.app-main main{padding:20px 14px}.hero-banner{padding:22px}.hero-banner h2{font-size:22px}}
+
+
+/* REV.34 — identidade visual PROVIA, mantendo Design Orbit e legibilidade */
+.app-sidebar .brand-logo{width:52px;height:52px;object-fit:contain;flex-shrink:0;background:#fff;border-radius:12px;padding:4px}
+.app-sidebar .brand{align-items:center}
+.app-sidebar .brand strong{letter-spacing:.045em}
+.app-sidebar{background:linear-gradient(165deg,#081b38 0%,#0b2b57 100%);border-top:3px solid #df2440}
+.sidebar-nav button[aria-current="page"],.sidebar-nav button:hover{background:#165da7;border-left:3px solid #ed3150}
+.hero-banner{background:linear-gradient(112deg,#082a59 0%,#0d4c95 73%,#126eb0 100%)}
+.hero-banner:before{content:"";position:absolute;top:0;left:0;width:76px;height:4px;background:#ed3150}
+.hero-banner>div{position:relative;z-index:1}
+.eyebrow{color:#155e9a}
+.overview-card{border-top:2px solid #dce6f3}
+.overview-card:first-child{border-top-color:#ed3150}
+button:focus-visible,a:focus-visible{outline-color:#e94a63}
+@media(max-width:950px){.app-sidebar .brand-logo{width:44px;height:44px}}

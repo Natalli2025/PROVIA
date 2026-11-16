@@ -1,7 +1,6 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
-  const tabs = Array.from(document.querySelectorAll('nav button[data-view]'));
   const panels = Array.from(document.querySelectorAll('section.panel'));
   let authorized = false;
   let requestNumber = 0;
@@ -106,7 +105,7 @@
       render(data.instituicoes);
       showPrivate(true);
       $('sidebar-nav').hidden = false;
-      selectView(tabs.find(t => t.getAttribute('aria-pressed') === 'true')?.dataset.view || 'instituicoes');
+      selectView(document.querySelector('[data-go][aria-current="page"]')?.dataset.go || 'instituicoes');
       setStatus('Conectado · Administração Global');
     } catch {
       if (current !== requestNumber) return;
@@ -191,7 +190,6 @@
   });
   function selectView(view) {
     if (!authorized || !panels.some(panel => panel.id === view)) return;
-    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.view === view)));
     panels.forEach(panel => { panel.hidden = panel.id !== view; });
     document.querySelectorAll('[data-go]').forEach(button => {
       if (button.dataset.go === view) button.setAttribute('aria-current', 'page');
@@ -199,10 +197,6 @@
     });
   }
   document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => selectView(button.dataset.go)));
-  tabs.forEach(button => button.addEventListener('click', () => {
-    if (!authorized) return;
-    selectView(button.dataset.view);
-  }));
   $('refresh').addEventListener('click', load);
   window.addEventListener('pageshow', load);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });

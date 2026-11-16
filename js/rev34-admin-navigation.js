@@ -39,6 +39,19 @@
     } catch { authorized = false; removeLink(); }
     finally { inFlight = false; }
   }
+  // Unifica o acesso: o controle legado "Administração Global" abre a Central REV.34.
+  // A API continua responsável pela autorização; este redirecionamento é apenas visual.
+  document.addEventListener('click', event => {
+    if (!authorized || event.defaultPrevented) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const control = target?.closest('button, a, [role="button"]');
+    if (!control) return;
+    const label = (control.textContent || '').replace(/\\s+/g, ' ').trim();
+    if (label !== 'Administração Global') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.location.assign('/admin-global-rev34.html');
+  }, true);
   window.addEventListener('pageshow', verify);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) verify();

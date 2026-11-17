@@ -7,8 +7,8 @@ const TYPES=new Set(['FACULDADE','UNIVERSIDADE','CENTRO_UNIVERSITARIO','INSTITUT
 const STATES=new Set(['ATIVA','INATIVA']);
 // Validacao de CNPJ com digitos verificadores; aceita entrada formatada.
 function cnpjValido(valor) {
- const digits=valor.replace(/\\D/g,'');
- if(!/^\\d{14}$/.test(digits)||/^(\\d)\\1{13}$/.test(digits))return false;
+ const digits=valor.replace(/\D/g,'');
+ if(!/^\d{14}$/.test(digits)||/^(\d)\1{13}$/.test(digits))return false;
  const digito=(base,pesos)=>{const soma=pesos.reduce((acc,peso,i)=>acc+Number(base[i])*peso,0);const resto=soma%11;return resto<2?0:11-resto;};
  const pesos1=[5,4,3,2,9,8,7,6,5,4,3,2];
  const pesos2=[6,...pesos1];
@@ -21,7 +21,7 @@ function parseBody(raw) {
  if(typeof b.nome!=='string'||b.nome.trim().length<2||b.nome.trim().length>180||!TYPES.has(b.tipo)||!STATES.has(b.status))throw Error('invalid');
  for(const [k,max] of [['sigla',30],['cnpj',18]])if(b[k]!=null&&(typeof b[k]!=='string'||b[k].length>max))throw Error('invalid');
  if(b.cnpj&& !cnpjValido(b.cnpj))throw Error('invalid cnpj');
- return {id:b.id||null,nome:b.nome.trim(),sigla:b.sigla?.trim()||null,cnpj:b.cnpj?.replace(/\\D/g,'')||null,tipo:b.tipo,status:b.status};
+ return {id:b.id||null,nome:b.nome.trim(),sigla:b.sigla?.trim()||null,cnpj:b.cnpj?.replace(/\D/g,'')||null,tipo:b.tipo,status:b.status};
 }
 module.exports=async function handler(req,res) {
  res.setHeader('Cache-Control','no-store');res.setHeader('Allow','POST');

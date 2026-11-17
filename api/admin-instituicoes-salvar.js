@@ -5,13 +5,23 @@ const { validateRev34Environment } = require('../src/server/rev34-environment');
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TYPES=new Set(['FACULDADE','UNIVERSIDADE','CENTRO_UNIVERSITARIO','INSTITUTO','ESCOLA','OUTRO']);
 const STATES=new Set(['ATIVA','INATIVA']);
+// Validacao de CNPJ com digitos verificadores; aceita entrada formatada.
+function cnpjValido(valor) {
+ const digits=valor.replace(/\\D/g,'');
+ if(!/^\\d{14}$/.test(digits)||/^(\\d)\\1{13}$/.test(digits))return false;
+ const digito=(base,pesos)=>{const soma=pesos.reduce((acc,peso,i)=>acc+Number(base[i])*peso,0);const resto=soma%11;return resto<2?0:11-resto;};
+ const pesos1=[5,4,3,2,9,8,7,6,5,4,3,2];
+ const pesos2=[6,...pesos1];
+ return digito(digits,pesos1)===Number(digits[12])&&digito(digits,pesos2)===Number(digits[13]);
+}
 function parseBody(raw) {
  const b=typeof raw==='string'?JSON.parse(raw):raw;
  if(!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(k=>!['id','nome','sigla','cnpj','tipo','status'].includes(k)))throw Error('invalid');
  if(b.id!=null&&(!UUID.test(b.id)))throw Error('invalid id');
  if(typeof b.nome!=='string'||b.nome.trim().length<2||b.nome.trim().length>180||!TYPES.has(b.tipo)||!STATES.has(b.status))throw Error('invalid');
  for(const [k,max] of [['sigla',30],['cnpj',18]])if(b[k]!=null&&(typeof b[k]!=='string'||b[k].length>max))throw Error('invalid');
- return {id:b.id||null,nome:b.nome.trim(),sigla:b.sigla||null,cnpj:b.cnpj||null,tipo:b.tipo,status:b.status};
+ if(b.cnpj&& !cnpjValido(b.cnpj))throw Error('invalid cnpj');
+ return {id:b.id||null,nome:b.nome.trim(),sigla:b.sigla?.trim()||null,cnpj:b.cnpj?.replace(/\\D/g,'')||null,tipo:b.tipo,status:b.status};
 }
 module.exports=async function handler(req,res) {
  res.setHeader('Cache-Control','no-store');res.setHeader('Allow','POST');

@@ -29,6 +29,7 @@ module.exports = async function handler(req,res) {
   const tipo=typeof body.tipo==='string'?body.tipo.trim():'FACULDADE';
   if(!nome || nome.length>200 || !sigla || sigla.length>40 || !validarCnpj(cnpj) || !['FACULDADE','UNIVERSIDADE','CENTRO_UNIVERSITARIO','INSTITUTO','ESCOLA','OUTRO'].includes(tipo))
     return res.status(400).json({ok:false,erro:'Confira nome, sigla, CNPJ válido e tipo.'});
+  if (!process.env.DATABASE_URL) return res.status(503).json({ok:false,erro:'Banco de homologação indisponível'});
   const client=new Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:5000,query_timeout:5000});
   let tx=false;
   try {
@@ -43,7 +44,7 @@ module.exports = async function handler(req,res) {
   } catch(error) {
     if(tx) await client.query('ROLLBACK').catch(()=>{});
     console.error('PROVIA cadastro instituição:',error.code||error.name);
-    if(error.code==='23505') return res.status(409).json({ok:false,erro:'CNPJ já cadastrado'});
+    if(error.code==='23505') return res.status(409).json({ok:false,erro:'Já existe uma instituição com esses dados únicos (sigla ou CNPJ).'});
     if(error.code==='22023') return res.status(400).json({ok:false,erro:'Dados inválidos'});
     if(error.code==='42501') return res.status(403).json({ok:false,erro:'Acesso não autorizado'});
     return res.status(503).json({ok:false,erro:'Não foi possível cadastrar a instituição'});

@@ -136,6 +136,62 @@
           content.append(heading, toolbar, result, feedback);
           renderResults();
           content.append(el('p', 'pv34-admin-note', 'Consulta e filtros em tempo real sobre dados autorizados. Cadastro, edição e ativação permanecem bloqueados até homologação de endpoints específicos.'));
+        } else if (id === 'usuarios') {
+          const heading = el('h3', '', 'Usuários e vínculos institucionais');
+          const note = el('p', 'pv34-admin-note', 'Consulta autorizada somente leitura. Nenhum cadastro ou vínculo pode ser alterado nesta etapa.');
+          const search = el('input', 'pv34-admin-search');
+          search.type = 'search'; search.placeholder = 'Buscar por nome, e-mail, instituição ou perfil';
+          search.setAttribute('aria-label', 'Buscar usuários e vínculos');
+          const refresh = el('button', 'pv34-admin-refresh', 'Atualizar usuários');
+          refresh.type = 'button';
+          const feedback = el('p', 'pv34-admin-note'); feedback.setAttribute('role', 'status');
+          const result = el('div', 'pv34-admin-results');
+          const toolbar = el('div', 'pv34-admin-toolbar'); toolbar.append(search, refresh);
+          content.append(heading, note, toolbar, feedback, result);
+          let users = [];
+          function renderUsers() {
+            const term = search.value.trim().toLocaleLowerCase('pt-BR');
+            const filtered = users.filter(u => [u.nome, u.email, u.instituicao_nome, u.perfil, u.status, u.vinculo_status]
+              .some(v => String(v || '').toLocaleLowerCase('pt-BR').includes(term)));
+            if (!filtered.length) {
+              result.replaceChildren(el('p', 'pv34-admin-empty', users.length ? 'Nenhum usuário corresponde à busca.' : 'Nenhum usuário retornado pela API.'));
+            } else {
+              const wrap = el('div', 'pv34-admin-table-wrap');
+              const table = el('table', 'pv34-admin-table');
+              const head = el('thead'); const tr = el('tr');
+              ['Usuário', 'E-mail', 'Situação', 'Instituição', 'Perfil', 'Vínculo'].forEach(v => tr.append(el('th', '', v)));
+              head.append(tr); table.append(head);
+              const body = el('tbody');
+              filtered.forEach(u => {
+                const row = el('tr');
+                [u.nome, u.email, u.status, u.instituicao_nome, u.perfil, u.vinculo_status]
+                  .forEach(v => row.append(el('td', '', String(v || '—'))));
+                body.append(row);
+              });
+              table.append(body); wrap.append(table); result.replaceChildren(wrap);
+            }
+            feedback.textContent = filtered.length + ' de ' + users.length + ' registros de usuário/vínculo';
+          }
+          async function loadUsers() {
+            refresh.disabled = true; feedback.textContent = 'Consultando usuários autorizados...';
+            try {
+              const authToken = await window.PROVIA_NEON_AUTH?.token?.();
+              if (!authToken) throw new Error('Sessão indisponível');
+              const response = await fetch('/api/admin-usuarios-vinculos', {
+                method: 'GET', headers: { Authorization: 'Bearer ' + authToken }, cache: 'no-store'
+              });
+              if (!response.ok) throw new Error('Consulta não autorizada ou permissão pendente (' + response.status + ')');
+              const payload = await response.json();
+              if (payload.ok !== true || payload.admin_global !== true || !Array.isArray(payload.usuarios)) throw new Error('Resposta inválida');
+              users = payload.usuarios; renderUsers();
+            } catch (error) {
+              feedback.textContent = 'Consulta indisponível: ' + error.message + '. Nenhum dado fictício foi exibido.';
+              if (!users.length) result.replaceChildren();
+            } finally { refresh.disabled = false; }
+          }
+          search.addEventListener('input', renderUsers);
+          refresh.addEventListener('click', loadUsers);
+          loadUsers();
         } else {
           const a = areas.find(a => a[0] === id);
           const panel = el('section', 'pv34-admin-pending');

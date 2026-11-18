@@ -16,8 +16,8 @@ test('usuarios: endpoint aplica ambiente isolado, JWT, role restrita e admin glo
   assert.match(api, /Cache-Control', 'no-store'/);
 });
 test('usuarios: consulta nao altera banco nem simula registros', () => {
-  assert.match(api, /FROM provia\.usuarios AS u/);
-  assert.match(api, /LEFT JOIN provia\.usuario_instituicoes AS ui/);
+  assert.match(api, /provia\.admin_listar_usuarios_vinculos\(\)/);
+  assert.doesNotMatch(api, /FROM provia\.usuarios AS u/);
   assert.doesNotMatch(api, /\b(?:INSERT|UPDATE|DELETE|DROP|ALTER)\s+(?:INTO|FROM|TABLE|provia)/i);
   assert.match(ui, /fetch\('\/api\/admin-usuarios-vinculos'/);
   assert.match(ui, /payload\.admin_global !== true/);
@@ -37,4 +37,13 @@ test('usuarios: bloqueia ambiente ausente sem abrir conexao', async () => {
   } finally {
     for (const key of keys) old[key] === undefined ? delete process.env[key] : process.env[key]=old[key];
   }
+});
+
+test('usuarios: SQL de homologacao exige administrador global e nao libera SELECT direto', () => {
+  const migration = fs.readFileSync(path.join(__dirname, '../sql/rev34-admin-usuarios-vinculos-homologacao-PENDENTE.sql'), 'utf8');
+  assert.match(migration, /SECURITY DEFINER/);
+  assert.match(migration, /provia\.usuario_e_admin_global\(\)/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION .* FROM PUBLIC/);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION .* TO provia_api/);
+  assert.doesNotMatch(migration, /GRANT SELECT ON provia\.(usuarios|usuario_instituicoes)/);
 });

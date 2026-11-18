@@ -141,10 +141,63 @@
                 feedback.textContent = 'Falha ao atualizar. Os dados anteriores foram mantidos.';
             } finally { if (requestId === institutionRequestId) refresh.disabled = false; }
           });
-          toolbar.append(search, status, refresh);
-          content.append(heading, toolbar, result, feedback);
+          const createButton = el('button', 'pv34-admin-refresh', 'Cadastrar instituição');
+          createButton.type = 'button';
+          const createPanel = el('section', 'pv34-admin-pending');
+          createPanel.hidden = true;
+          const createForm = el('form', 'pv34-admin-form');
+          const fields = [['nome','Nome da instituição','text'],['sigla','Sigla','text'],['cnpj','CNPJ (14 dígitos)','text']];
+          const inputs = {};
+          for (const [key,label,type] of fields) {
+            const group = el('label', 'pv34-admin-field');
+            group.append(el('span','',label));
+            const input = el('input','pv34-admin-search'); input.type=type; input.required=key!=='cnpj'; input.maxLength=key==='nome'?200:key==='sigla'?40:18;
+            group.append(input); createForm.append(group); inputs[key]=input;
+          }
+          const typeLabel=el('label','pv34-admin-field');
+          typeLabel.append(el('span','','Tipo de instituição'));
+          const typeInput=el('select','pv34-admin-filter');
+          for (const type of ['FACULDADE','UNIVERSIDADE','CENTRO_UNIVERSITARIO','INSTITUTO','ESCOLA','OUTRO']) {
+            const opt=el('option','',type.replaceAll('_',' ')); opt.value=type; typeInput.append(opt);
+          }
+          typeLabel.append(typeInput);createForm.append(typeLabel);
+          const saveButton=el('button','pv34-admin-refresh','Salvar instituição');saveButton.type='submit';
+          const createFeedback=el('p','pv34-admin-note');createFeedback.setAttribute('role','status');
+          createForm.append(saveButton,createFeedback);
+          createPanel.append(el('h3','','Nova instituição'),createForm);
+          createButton.addEventListener('click',()=>{createPanel.hidden=!createPanel.hidden;});
+          createForm.addEventListener('submit',async event=>{
+            event.preventDefault();
+            if (activeArea!=='instituicoes' || generation!==activeGeneration) return;
+            saveButton.disabled=true;createFeedback.textContent='Cadastrando instituição...';
+            try {
+              const token=await window.PROVIA_NEON_AUTH?.token?.();
+              if(!token) throw new Error('Sessão indisponível');
+              const response=await fetch('/api/admin-cadastrar-instituicao',{
+                method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+                body:JSON.stringify({nome:inputs.nome.value,sigla:inputs.sigla.value,cnpj:inputs.cnpj.value,tipo:typeInput.value})
+              });
+              const data=await response.json();
+              if(!response.ok || data.ok!==true) throw new Error(data.erro||'Cadastro não autorizado');
+              if(activeArea!=='instituicoes'||generation!==activeGeneration||!createPanel.isConnected)return;
+              createFeedback.textContent='Instituição cadastrada com sucesso.';
+              createForm.reset();
+              const updated=await refreshInstitutions();
+              if(activeArea!=='instituicoes'||generation!==activeGeneration||!result.isConnected)return;
+              items=updated.instituicoes;lastUpdated=updated.consultedAt;
+              heading.textContent='Instituições cadastradas ('+items.length+')';
+              status.replaceChildren();
+              for(const value of ['',...[...new Set(items.map(i=>String(i.status||'Não informado')))].sort()]){
+                const option=el('option','',value||'Todas as situações');option.value=value;status.append(option);
+              }
+              search.value='';renderResults();
+            }catch(error){if(activeArea==='instituicoes'&&generation===activeGeneration&&createPanel.isConnected)createFeedback.textContent='Falha no cadastro: '+error.message;}
+            finally{saveButton.disabled=false;}
+          });
+          toolbar.append(search, status, refresh, createButton);
+          content.append(heading, toolbar, createPanel, result, feedback);
           renderResults();
-          content.append(el('p', 'pv34-admin-note', 'Consulta e filtros em tempo real sobre dados autorizados. Cadastro, edição e ativação permanecem bloqueados até homologação de endpoints específicos.'));
+          content.append(el('p', 'pv34-admin-note', 'Consulta e filtros em tempo real sobre dados autorizados. Cadastro disponível exclusivamente para Administrador Global na homologação. Edição e ativação permanecem indisponíveis.'));
         } else if (id === 'usuarios') {
           const heading = el('h3', '', 'Usuários e vínculos institucionais');
           const note = el('p', 'pv34-admin-note', 'Consulta autorizada somente leitura. Nenhum cadastro ou vínculo pode ser alterado nesta etapa.');

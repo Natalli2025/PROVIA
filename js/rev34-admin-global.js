@@ -17,6 +17,20 @@
     if (text !== undefined) node.textContent = text;
     return node;
   }
+  function cnpjValido(value) {
+    const input = String(value || '').trim();
+    if (!input) return true;
+    if (!/^(?:\\d{14}|\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}-\\d{2})$/.test(input)) return false;
+    const digits = input.replace(/\\D/g, '');
+    if (/^(\\d)\\1{13}$/.test(digits)) return false;
+    function digit(weights) {
+      const sum = weights.reduce((total, weight, i) => total + Number(digits[i]) * weight, 0);
+      const remainder = sum % 11;
+      return remainder < 2 ? 0 : 11 - remainder;
+    }
+    return Number(digits[12]) === digit([5,4,3,2,9,8,7,6,5,4,3,2]) &&
+      Number(digits[13]) === digit([6,5,4,3,2,9,8,7,6,5,4,3,2]);
+  }
   function buildInstitutions(items) {
     const wrap = el('div', 'pv34-admin-table-wrap');
     const table = el('table', 'pv34-admin-table');
@@ -154,6 +168,7 @@
             const input = el('input','pv34-admin-search'); input.type=type; input.required=key!=='cnpj'; input.maxLength=key==='nome'?200:key==='sigla'?40:18;
             group.append(input); createForm.append(group); inputs[key]=input;
           }
+          inputs.cnpj.addEventListener('input', () => { inputs.cnpj.setCustomValidity(''); createFeedback.textContent=''; });
           const typeLabel=el('label','pv34-admin-field');
           typeLabel.append(el('span','','Tipo de instituição'));
           const typeInput=el('select','pv34-admin-filter');
@@ -169,6 +184,13 @@
           createForm.addEventListener('submit',async event=>{
             event.preventDefault();
             if (activeArea!=='instituicoes' || generation!==activeGeneration) return;
+            if (!cnpjValido(inputs.cnpj.value)) {
+              createFeedback.textContent='CNPJ inválido. Confira os 14 dígitos e os verificadores, ou deixe o campo vazio.';
+              inputs.cnpj.setCustomValidity('CNPJ inválido. Confira os dígitos ou deixe vazio.');
+              inputs.cnpj.reportValidity();
+              return;
+            }
+            inputs.cnpj.setCustomValidity('');
             saveButton.disabled=true;createFeedback.textContent='Cadastrando instituição...';
             try {
               const token=await window.PROVIA_NEON_AUTH?.token?.();

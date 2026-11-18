@@ -31,10 +31,10 @@ test('Admin Global: busca, filtro e atualização são vinculados a eventos reai
   assert.match(src, /search\.addEventListener\('input', renderResults\)/);
   assert.match(src, /status\.addEventListener\('change', renderResults\)/);
   assert.match(src, /refresh\.addEventListener\('click', async/);
-  assert.match(src, /await refreshInstitutions\(\)/);
+  assert.match(src, /const updated = await refreshInstitutions\(\)/);
   assert.match(src, /result\.replaceChildren\(/);
   assert.match(src, /refresh\.disabled = true/);
-  assert.match(src, /finally \{ refresh\.disabled = false; \}/);
+  assert.match(src, /finally \{ if \(requestId === institutionRequestId\) refresh\.disabled = false; \}/);
 });
 
 test('Admin Global: estilos e carregamento da extensão estão versionados', () => {

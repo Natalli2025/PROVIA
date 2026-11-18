@@ -51,7 +51,18 @@
         throw new Error('Resposta de autorização inválida.');
       }
       if (!mount.isConnected) return;
-      const items = payload.instituicoes;
+      let items = payload.instituicoes;
+      let lastUpdated = new Date();
+      async function refreshInstitutions() {
+        const freshToken = await window.PROVIA_NEON_AUTH?.token?.();
+        if (!freshToken) throw new Error('Sessão expirada.');
+        const response = await fetch('/api/admin-instituicoes', { method: 'GET', headers: { Authorization: 'Bearer ' + freshToken }, cache: 'no-store' });
+        if (!response.ok) throw new Error('Não foi possível atualizar as instituições.');
+        const data = await response.json();
+        if (data.ok !== true || data.admin_global !== true || !Array.isArray(data.instituicoes)) throw new Error('Resposta inválida da API.');
+        items = data.instituicoes;
+        lastUpdated = new Date();
+      }
       const shell = el('div', 'pv34-admin-shell');
       const side = el('aside', 'pv34-admin-sidebar');
       side.append(el('div', 'pv34-admin-brand', 'PROVIA'));
@@ -79,8 +90,52 @@
           cards.append(c1, c2); content.append(cards);
           content.append(el('h3', '', 'Instituições vinculadas'), buildInstitutions(items));
         } else if (id === 'instituicoes') {
-          content.append(el('h3', '', 'Instituições cadastradas (' + items.length + ')'), buildInstitutions(items));
-          content.append(el('p', 'pv34-admin-note', 'Cadastro, edição e ativação exigem endpoints próprios e validação de permissões no servidor; não estão habilitados nesta tela.'));
+          const heading = el('h3', '', 'Instituições cadastradas (' + items.length + ')');
+          const toolbar = el('div', 'pv34-admin-toolbar');
+          const search = el('input', 'pv34-admin-search');
+          search.type = 'search'; search.placeholder = 'Buscar por instituição ou sigla'; search.setAttribute('aria-label', 'Buscar instituições');
+          const status = el('select', 'pv34-admin-filter');
+          status.setAttribute('aria-label', 'Filtrar situação');
+          const statuses = [...new Set(items.map(i => String(i.status || 'Não informado')))].sort();
+          for (const [value, label] of [['', 'Todas as situações'], ...statuses.map(v => [v, v])]) {
+            const option = el('option', '', label); option.value = value; status.append(option);
+          }
+          const refresh = el('button', 'pv34-admin-refresh', 'Atualizar dados');
+          refresh.type = 'button';
+          const result = el('div', 'pv34-admin-results');
+          const feedback = el('p', 'pv34-admin-note');
+          feedback.setAttribute('role', 'status');
+          function renderResults() {
+            const term = search.value.trim().toLocaleLowerCase('pt-BR');
+            const filtered = items.filter(i =>
+              (!status.value || String(i.status || 'Não informado') === status.value) &&
+              [i.nome, i.sigla].some(v => String(v || '').toLocaleLowerCase('pt-BR').includes(term))
+            );
+            result.replaceChildren(filtered.length ? buildInstitutions(filtered) : el('p', 'pv34-admin-empty', 'Nenhuma instituição corresponde aos filtros.'));
+            feedback.textContent = filtered.length + ' de ' + items.length + ' instituições · Última consulta: ' + lastUpdated.toLocaleTimeString('pt-BR');
+          }
+          search.addEventListener('input', renderResults);
+          status.addEventListener('change', renderResults);
+          refresh.addEventListener('click', async () => {
+            refresh.disabled = true; feedback.textContent = 'Atualizando consulta autorizada...';
+            try {
+              await refreshInstitutions();
+              heading.textContent = 'Instituições cadastradas (' + items.length + ')';
+              const current = status.value;
+              status.replaceChildren();
+              for (const [value, label] of [['', 'Todas as situações'], ...[...new Set(items.map(i => String(i.status || 'Não informado')))].sort().map(v => [v, v])]) {
+                const option = el('option', '', label); option.value = value; status.append(option);
+              }
+              status.value = current;
+              renderResults();
+            } catch (_) {
+              feedback.textContent = 'Falha ao atualizar. Os dados anteriores foram mantidos.';
+            } finally { refresh.disabled = false; }
+          });
+          toolbar.append(search, status, refresh);
+          content.append(heading, toolbar, result, feedback);
+          renderResults();
+          content.append(el('p', 'pv34-admin-note', 'Consulta e filtros em tempo real sobre dados autorizados. Cadastro, edição e ativação permanecem bloqueados até homologação de endpoints específicos.'));
         } else {
           const a = areas.find(a => a[0] === id);
           const panel = el('section', 'pv34-admin-pending');

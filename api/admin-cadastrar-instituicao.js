@@ -13,9 +13,9 @@ function validarCnpj(cnpj) {
     const rest = sum % 11;
     return rest < 2 ? 0 : 11 - rest;
   };
-module.exports.validarCnpj = validarCnpj;
   return Number(digits[12]) === checksum(12) && Number(digits[13]) === checksum(13);
 }
+module.exports.validarCnpj = validarCnpj;
 module.exports = async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Allow','POST');

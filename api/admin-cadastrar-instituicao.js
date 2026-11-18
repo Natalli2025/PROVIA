@@ -15,7 +15,6 @@ function validarCnpj(cnpj) {
   };
   return Number(digits[12]) === checksum(12) && Number(digits[13]) === checksum(13);
 }
-module.exports.validarCnpj = validarCnpj;
 module.exports = async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Allow','POST');
@@ -50,3 +49,4 @@ module.exports = async function handler(req,res) {
     return res.status(503).json({ok:false,erro:'Não foi possível cadastrar a instituição'});
   } finally {await client.end().catch(()=>{});}
 };
+module.exports.validarCnpj = validarCnpj;

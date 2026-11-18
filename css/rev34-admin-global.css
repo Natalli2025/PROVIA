@@ -34,3 +34,13 @@
 .pv34-admin-refresh{font:inherit;font-size:14px;border:1px solid #1764a6;border-radius:9px;background:#0c5c9f;color:white;padding:11px 16px;cursor:pointer}
 .pv34-admin-refresh:disabled{opacity:.6;cursor:wait}
 .pv34-admin-empty{padding:22px;background:white;border:1px solid #dce6f3;border-radius:12px;color:#61748c}
+
+/* Formulário institucional e acessibilidade */
+.pv34-admin-pending[hidden]{display:none!important}
+.pv34-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.pv34-admin-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:650;color:#254a71}
+.pv34-admin-field .pv34-admin-search,.pv34-admin-field .pv34-admin-filter{width:100%;min-width:0;box-sizing:border-box}
+.pv34-admin-form .pv34-admin-note{grid-column:1/-1}
+.pv34-admin-form .pv34-admin-refresh{justify-self:start}
+.pv34-admin-navitem:focus-visible,.pv34-admin-refresh:focus-visible,.pv34-admin-search:focus-visible,.pv34-admin-filter:focus-visible{outline:3px solid #e52c4f;outline-offset:2px}
+@media(max-width:760px){.pv34-admin-form{grid-template-columns:1fr}}

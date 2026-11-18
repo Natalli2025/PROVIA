@@ -47,3 +47,10 @@ test('usuarios: SQL de homologacao exige administrador global e nao libera SELEC
   assert.match(migration, /GRANT EXECUTE ON FUNCTION .* TO provia_api/);
   assert.doesNotMatch(migration, /GRANT SELECT ON provia\.(usuarios|usuario_instituicoes)/);
 });
+
+
+test('usuarios: descarta respostas atrasadas e limpa dados apos falha de autorizacao', () => {
+  assert.match(ui, /activeArea !== 'usuarios' \|\| generation !== activeGeneration/);
+  assert.match(ui, /users = \[\];\s*feedback\.textContent = 'Consulta indisponível/);
+  assert.match(ui, /result\.replaceChildren\(\);/);
+});

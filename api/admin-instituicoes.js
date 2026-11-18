@@ -61,7 +61,7 @@ module.exports = async function handler(req, res) {
     await client.connect();
 
     // ETAPA 3 - Iniciar transação
-    await client.query('BEGIN');
+    await client.query('BEGIN READ ONLY');
     transacaoAberta = true;
 
     // Utilizar o perfil restrito da API

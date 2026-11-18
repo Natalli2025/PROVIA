@@ -78,7 +78,11 @@
       const content = el('div', 'pv34-admin-content');
       main.append(content);
       const buttons = [];
+      let activeArea = null;
+      let activeGeneration = 0;
       function showArea(id) {
+        activeArea = id;
+        const generation = ++activeGeneration;
         buttons.forEach(b => { b.classList.toggle('is-active', b.dataset.area === id); b.setAttribute('aria-current', b.dataset.area === id ? 'page' : 'false'); });
         content.replaceChildren();
         if (id === 'visao') {
@@ -183,10 +187,13 @@
               if (!response.ok) throw new Error('Consulta não autorizada ou permissão pendente (' + response.status + ')');
               const payload = await response.json();
               if (payload.ok !== true || payload.admin_global !== true || !Array.isArray(payload.usuarios)) throw new Error('Resposta inválida');
+              if (activeArea !== 'usuarios' || generation !== activeGeneration || !result.isConnected) return;
               users = payload.usuarios; renderUsers();
             } catch (error) {
+              if (activeArea !== 'usuarios' || generation !== activeGeneration || !result.isConnected) return;
+              users = [];
               feedback.textContent = 'Consulta indisponível: ' + error.message + '. Nenhum dado fictício foi exibido.';
-              if (!users.length) result.replaceChildren();
+              result.replaceChildren();
             } finally { refresh.disabled = false; }
           }
           search.addEventListener('input', renderUsers);

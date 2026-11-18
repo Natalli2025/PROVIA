@@ -310,7 +310,21 @@
   let mounting = false;
   let currentMount = null;
   function ensureAdminPanel() {
-    const mount = document.getElementById('provia-admin-instituicoes');
+    let mount = document.getElementById('provia-admin-instituicoes');
+    // Compatibilidade: algumas rotas do legado recriam o painel sem o ID
+    // usado pela extensão. Reconhecer somente a tela administrativa real.
+    if (!mount) {
+      const app = document.getElementById('app');
+      const heading = app && [...app.querySelectorAll('h1,h2,h3')].find(node =>
+        node.textContent.trim() === 'Administração Global — PROVIA');
+      const panel = heading && heading.closest('.panel');
+      if (panel && /Instituições cadastradas/.test(panel.textContent)) {
+        mount = document.createElement('div');
+        mount.id = 'provia-admin-instituicoes';
+        panel.replaceChildren(mount);
+        panel.classList.add('pv34-admin-host');
+      }
+    }
     if (!mount || mounting) return;
     if (mount === currentMount && mount.querySelector('.pv34-admin-shell')) return;
     if (mount.querySelector('.pv34-admin-shell')) { currentMount = mount; return; }

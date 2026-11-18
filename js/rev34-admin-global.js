@@ -304,5 +304,30 @@
       console.error('PROVIA Admin:', error.message);
     }
   }
+  // O legado pode reconstruir o painel depois do carregamento inicial.
+  // Reaplica a central REV.34 apenas quando o host for recriado, sem
+  // interferir na autenticacao ou nos demais ambientes.
+  let mounting = false;
+  let currentMount = null;
+  function ensureAdminPanel() {
+    const mount = document.getElementById('provia-admin-instituicoes');
+    if (!mount || mounting) return;
+    if (mount === currentMount && mount.querySelector('.pv34-admin-shell')) return;
+    if (mount.querySelector('.pv34-admin-shell')) { currentMount = mount; return; }
+    mounting = true;
+    currentMount = mount;
+    Promise.resolve(carregar()).catch(error => {
+      console.error('PROVIA REV.34: falha ao montar painel', error);
+    }).finally(() => { mounting = false; });
+  }
   if (typeof carregarInstituicoesAdmin === 'function') carregarInstituicoesAdmin = carregar;
+  function startObserver() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const observer = new MutationObserver(() => ensureAdminPanel());
+    observer.observe(app, { childList: true, subtree: true });
+    ensureAdminPanel();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObserver, { once: true });
+  else startObserver();
 })();

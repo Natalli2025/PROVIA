@@ -1,3 +1,4 @@
+const { validateRev34Environment } = require('../src/server/rev34-environment');
 
 const { Client } = require('pg');
 const { verificarToken } = require('./_auth');
@@ -13,6 +14,11 @@ module.exports = async function handler(req, res) {
       ok: false,
       erro: 'Método não permitido'
     });
+  }
+
+  // Bloquear ambientes fora da branch Neon homologada antes de qualquer acesso ao banco.
+  if (!validateRev34Environment().ok) {
+    return res.status(503).json({ ok: false, erro: 'Ambiente de homologacao nao configurado' });
   }
 
   // ETAPA 1 - Validar o JWT

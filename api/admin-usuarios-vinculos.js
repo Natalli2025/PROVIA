@@ -30,17 +30,9 @@ module.exports = async function handler(req, res) {
       await client.query('ROLLBACK'); tx = false;
       return res.status(403).json({ ok: false, erro: 'Acesso restrito ao administrador global' });
     }
-    // Não elevar privilégios: acesso somente quando provia_api tiver SELECT e RLS apropriada.
-    const data = await client.query(`
-      SELECT u.id, u.nome, u.email, u.status,
-             ui.instituicao_id, i.nome AS instituicao_nome,
-             ui.perfil, ui.status AS vinculo_status
-        FROM provia.usuarios AS u
-        LEFT JOIN provia.usuario_instituicoes AS ui ON ui.usuario_id = u.id
-        LEFT JOIN provia.instituicoes AS i ON i.id = ui.instituicao_id
-       ORDER BY u.nome, i.nome, ui.perfil
-       LIMIT 500
-    `);
+    // A funcao SECURITY DEFINER verifica novamente admin global e limita as colunas.
+    // Nao conceder SELECT direto nas tabelas de usuarios e vinculos.
+    const data = await client.query('SELECT * FROM provia.admin_listar_usuarios_vinculos()');
     await client.query('COMMIT'); tx = false;
     return res.status(200).json({ ok: true, admin_global: true, usuarios: data.rows, total_registros: data.rows.length });
   } catch (error) {

@@ -27,3 +27,10 @@
 .pv34-admin-note{font-size:13px;color:#657b95;line-height:1.6}
 .pv34-admin-error{padding:22px;color:#9b2338}
 @media(max-width:760px){.pv34-admin-shell{grid-template-columns:1fr}.pv34-admin-sidebar{padding:18px}.pv34-admin-nav{display:flex;overflow-x:auto}.pv34-admin-navitem{white-space:nowrap}.pv34-admin-main{padding:20px}.pv34-admin-cards{grid-template-columns:1fr}}
+
+.pv34-admin-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.pv34-admin-search,.pv34-admin-filter{font:inherit;font-size:14px;border:1px solid #cbd9e9;border-radius:9px;background:white;color:#173254;padding:11px 13px;min-width:170px}
+.pv34-admin-search{flex:1 1 220px}
+.pv34-admin-refresh{font:inherit;font-size:14px;border:1px solid #1764a6;border-radius:9px;background:#0c5c9f;color:white;padding:11px 16px;cursor:pointer}
+.pv34-admin-refresh:disabled{opacity:.6;cursor:wait}
+.pv34-admin-empty{padding:22px;background:white;border:1px solid #dce6f3;border-radius:12px;color:#61748c}

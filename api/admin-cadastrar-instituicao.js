@@ -2,6 +2,20 @@
 const { validateRev34Environment } = require('../src/server/rev34-environment');
 const { Client } = require('pg');
 const { verificarToken } = require('./_auth');
+function validarCnpj(cnpj) {
+  if (!cnpj) return true;
+  if (!/^(?:\d{14}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/.test(cnpj)) return false;
+  const digits = cnpj.replace(/\D/g, '');
+  if (/^(\d)\1{13}$/.test(digits)) return false;
+  const checksum = (length) => {
+    const weights = length === 12 ? [5,4,3,2,9,8,7,6,5,4,3,2] : [6,5,4,3,2,9,8,7,6,5,4,3,2];
+    const sum = weights.reduce((acc, weight, i) => acc + Number(digits[i]) * weight, 0);
+    const rest = sum % 11;
+    return rest < 2 ? 0 : 11 - rest;
+  };
+module.exports.validarCnpj = validarCnpj;
+  return Number(digits[12]) === checksum(12) && Number(digits[13]) === checksum(13);
+}
 module.exports = async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Allow','POST');
@@ -14,8 +28,8 @@ module.exports = async function handler(req,res) {
   const sigla=typeof body.sigla==='string'?body.sigla.trim():'';
   const cnpj=typeof body.cnpj==='string'?body.cnpj.trim():'';
   const tipo=typeof body.tipo==='string'?body.tipo.trim():'FACULDADE';
-  if(!nome || nome.length>200 || !sigla || sigla.length>40 || cnpj.replace(/\D/g,'').length!==14 && cnpj!=='' || !['FACULDADE','UNIVERSIDADE','CENTRO_UNIVERSITARIO','INSTITUTO','ESCOLA','OUTRO'].includes(tipo))
-    return res.status(400).json({ok:false,erro:'Confira nome, sigla, CNPJ e tipo.'});
+  if(!nome || nome.length>200 || !sigla || sigla.length>40 || !validarCnpj(cnpj) || !['FACULDADE','UNIVERSIDADE','CENTRO_UNIVERSITARIO','INSTITUTO','ESCOLA','OUTRO'].includes(tipo))
+    return res.status(400).json({ok:false,erro:'Confira nome, sigla, CNPJ válido e tipo.'});
   const client=new Client({connectionString:process.env.DATABASE_URL,connectionTimeoutMillis:5000,query_timeout:5000});
   let tx=false;
   try {

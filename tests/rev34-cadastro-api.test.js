@@ -3,6 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const path = require('node:path');
+// Banco simulado: nenhuma conexao real e criada neste arquivo de testes.
+process.env.DATABASE_URL = 'postgresql://fake:fake@localhost:5432/provia_test';
 
 function loadHandler({ envOk = true, authId = '11111111-1111-4111-8111-111111111111', dbResponses = [], dbErrorCode = null } = {}) {
   const filename = path.resolve(__dirname, '../api/admin-cadastrar-instituicao.js');

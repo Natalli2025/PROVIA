@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const Module = require('node:module');
 const path = require('node:path');
 
-function loadHandler({ envOk = true, authId = '11111111-1111-4111-8111-111111111111', dbResponses = [] } = {}) {
+function loadHandler({ envOk = true, authId = '11111111-1111-4111-8111-111111111111', dbResponses = [], dbErrorCode = null } = {}) {
   const filename = path.resolve(__dirname, '../api/admin-cadastrar-instituicao.js');
   const originalLoad = Module._load;
   const calls = [];
@@ -16,6 +16,7 @@ function loadHandler({ envOk = true, authId = '11111111-1111-4111-8111-111111111
     async query(sql, params) {
       calls.push({ sql, params });
       if (sql.includes('usuario_e_admin_global')) return { rows: [{ autorizado: dbResponses[0] ?? true }] };
+      if (sql.includes('admin_cadastrar_instituicao') && dbErrorCode) throw Object.assign(new Error('DB_ERROR'), { code: dbErrorCode });
       if (sql.includes('admin_cadastrar_instituicao')) return { rows: [{ id: 'new-id', nome: params[0] }] };
       return { rows: [] };
     }
@@ -74,4 +75,20 @@ test('API: admin autorizado grava com parâmetros, commit e retorno 201', async 
   assert.ok(ctx.calls.some(x=>x.sql.includes('set_config') && x.params[0]==='11111111-1111-4111-8111-111111111111'));
   assert.deepEqual(ctx.calls.find(x=>x.sql.includes('admin_cadastrar_instituicao')).params,Object.values(body));
   assert.ok(ctx.calls.some(x=>x.sql==='COMMIT'));assert.equal(ctx.closed,1);
+});
+
+test('API: duplicidade gera 409 e rollback', async () => {
+  const ctx=loadHandler({dbErrorCode:'23505'});const res=response();
+  await ctx.handler({method:'POST',body},res);
+  assert.equal(res.code,409);assert.ok(ctx.calls.some(x=>x.sql==='ROLLBACK'));assert.equal(ctx.closed,1);
+});
+test('API: erro de permissão do banco gera 403 e rollback', async () => {
+  const ctx=loadHandler({dbErrorCode:'42501'});const res=response();
+  await ctx.handler({method:'POST',body},res);
+  assert.equal(res.code,403);assert.ok(ctx.calls.some(x=>x.sql==='ROLLBACK'));assert.equal(ctx.closed,1);
+});
+test('API: falha inesperada gera 503 e rollback', async () => {
+  const ctx=loadHandler({dbErrorCode:'08006'});const res=response();
+  await ctx.handler({method:'POST',body},res);
+  assert.equal(res.code,503);assert.ok(ctx.calls.some(x=>x.sql==='ROLLBACK'));assert.equal(ctx.closed,1);
 });

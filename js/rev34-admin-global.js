@@ -80,6 +80,7 @@
       const buttons = [];
       let activeArea = null;
       let activeGeneration = 0;
+      let institutionRequestId = 0;
       function showArea(id) {
         activeArea = id;
         const generation = ++activeGeneration;
@@ -121,9 +122,11 @@
           search.addEventListener('input', renderResults);
           status.addEventListener('change', renderResults);
           refresh.addEventListener('click', async () => {
+            const requestId = ++institutionRequestId;
             refresh.disabled = true; feedback.textContent = 'Atualizando consulta autorizada...';
             try {
               await refreshInstitutions();
+              if (activeArea !== 'instituicoes' || generation !== activeGeneration || requestId !== institutionRequestId) return;
               heading.textContent = 'Instituições cadastradas (' + items.length + ')';
               const current = status.value;
               status.replaceChildren();
@@ -133,7 +136,8 @@
               status.value = current;
               renderResults();
             } catch (_) {
-              feedback.textContent = 'Falha ao atualizar. Os dados anteriores foram mantidos.';
+              if (activeArea === 'instituicoes' && generation === activeGeneration && requestId === institutionRequestId)
+                feedback.textContent = 'Falha ao atualizar. Os dados anteriores foram mantidos.';
             } finally { refresh.disabled = false; }
           });
           toolbar.append(search, status, refresh);
@@ -153,6 +157,7 @@
           const toolbar = el('div', 'pv34-admin-toolbar'); toolbar.append(search, refresh);
           content.append(heading, note, toolbar, feedback, result);
           let users = [];
+          let userRequestId = 0;
           function renderUsers() {
             const term = search.value.trim().toLocaleLowerCase('pt-BR');
             const filtered = users.filter(u => [u.nome, u.email, u.instituicao_nome, u.perfil, u.status, u.vinculo_status]
@@ -177,6 +182,7 @@
             feedback.textContent = filtered.length + ' de ' + users.length + ' registros de usuário/vínculo';
           }
           async function loadUsers() {
+            const requestId = ++userRequestId;
             refresh.disabled = true; feedback.textContent = 'Consultando usuários autorizados...';
             try {
               const authToken = await window.PROVIA_NEON_AUTH?.token?.();
@@ -187,7 +193,7 @@
               if (!response.ok) throw new Error('Consulta não autorizada ou permissão pendente (' + response.status + ')');
               const payload = await response.json();
               if (payload.ok !== true || payload.admin_global !== true || !Array.isArray(payload.usuarios)) throw new Error('Resposta inválida');
-              if (activeArea !== 'usuarios' || generation !== activeGeneration || !result.isConnected) return;
+              if (activeArea !== 'usuarios' || generation !== activeGeneration || requestId !== userRequestId || !result.isConnected) return;
               users = payload.usuarios; renderUsers();
             } catch (error) {
               if (activeArea !== 'usuarios' || generation !== activeGeneration || !result.isConnected) return;

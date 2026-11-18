@@ -1,0 +1,29 @@
+/* Extensão visual isolada do painel administrativo REV34 */
+.pv34-admin-host{padding:0!important;overflow:hidden}
+.pv34-admin-host>h1,.pv34-admin-host>p{display:none}
+.pv34-admin-shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:600px;background:#f5f8fd;color:#173254;border-radius:14px;overflow:hidden}
+.pv34-admin-sidebar{background:#102c55;color:#fff;padding:28px 16px}
+.pv34-admin-brand{font-size:27px;font-weight:850;letter-spacing:2px;padding:0 12px}
+.pv34-admin-sidecaption{font-size:10px;letter-spacing:1.7px;color:#a8c4e8;margin:4px 12px 30px}
+.pv34-admin-nav{display:grid;gap:6px}
+.pv34-admin-navitem{font:inherit;font-size:13px;text-align:left;border:0;background:transparent;color:#dbe8f8;border-radius:9px;padding:12px 13px;cursor:pointer}
+.pv34-admin-navitem:hover,.pv34-admin-navitem.is-active{background:#1e548e;color:white}
+.pv34-admin-navitem.is-active{border-left:3px solid #e52c4f}
+.pv34-admin-main{padding:32px;min-width:0}
+.pv34-admin-kicker{font-size:11px;letter-spacing:2px;font-weight:750;color:#0c62a9}
+.pv34-admin-intro h2{font-size:27px;color:#112f57;margin:7px 0}
+.pv34-admin-intro>p:last-child{max-width:780px;color:#61748c;line-height:1.6}
+.pv34-admin-content{margin-top:28px}
+.pv34-admin-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.pv34-admin-card,.pv34-admin-pending{background:white;border:1px solid #dce6f3;border-radius:14px;padding:22px}
+.pv34-admin-card span,.pv34-admin-card small{display:block;color:#657b95}
+.pv34-admin-card strong{display:block;font-size:34px;color:#075ba5;margin:9px 0}
+.pv34-admin-content h3{color:#153a68;font-size:19px}
+.pv34-admin-table-wrap{overflow-x:auto;background:white;border:1px solid #dce6f3;border-radius:12px}
+.pv34-admin-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.pv34-admin-table th,.pv34-admin-table td{padding:15px;border-bottom:1px solid #e8eef6}
+.pv34-admin-table th{background:#f3f7fc;color:#33577c}
+.pv34-admin-status{font-weight:700;color:#116b73}
+.pv34-admin-note{font-size:13px;color:#657b95;line-height:1.6}
+.pv34-admin-error{padding:22px;color:#9b2338}
+@media(max-width:760px){.pv34-admin-shell{grid-template-columns:1fr}.pv34-admin-sidebar{padding:18px}.pv34-admin-nav{display:flex;overflow-x:auto}.pv34-admin-navitem{white-space:nowrap}.pv34-admin-main{padding:20px}.pv34-admin-cards{grid-template-columns:1fr}}

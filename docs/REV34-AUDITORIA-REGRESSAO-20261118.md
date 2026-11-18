@@ -35,3 +35,14 @@
 
 ## Parecer
 **PENDENTE DE HOMOLOGAÇÃO.** Estrutura e controles estáticos identificados; equivalência funcional, resultados atuais de CI e integração ponta a ponta não comprovados.
+
+## Verificação CI — 18/11/2026 (execução #95)
+- GitHub Actions workflow `REV34 - Validacao isolada`, run ID `44314949522`, job ID `134838480195`: **success**.
+- Logs examinados: **82 testes executados, 82 aprovados, 0 falhas, 0 ignorados**; `npm run build` concluído com sucesso.
+- Novos testes de integridade: hashes SHA-256 e tamanhos de assets, ordem de 51 CSS e referência/ordem dos dois scripts legados: **3/3 aprovados**.
+- Avisos não bloqueantes: `punycode` depreciado e ações checkout/setup-node executadas com compatibilidade forçada de Node 24; avaliar atualização futura das actions em PR isolado.
+- O workflow não publica deploy e não acessa Neon; não comprova funcionamento no navegador, integração com banco real ou equivalência visual.
+- Status separado do commit na Vercel: **failure**; consulta da API do projeto/deployment na equipe `provia6` retornou 404/nenhum projeto visível. **Causa ainda desconhecida**; não atribuir a erro de código sem logs.
+
+### Decisão de engenharia
+**GO para manter testes e melhorias não funcionais na branch de auditoria; NO-GO para merge em REV.33, produção V7 ou substituição do Preview de referência.** Critérios mínimos antes de promoção: deploy Preview acessível, ausência de 404 nos assets, teste de navegador das salas e perfis, login/logout/F5, isolamento ALFA/BETA, API HTTP real sob RLS e plano de rollback. Nenhuma mudança de schema, autenticação, runtime ou storage foi autorizada/realizada nesta verificação.

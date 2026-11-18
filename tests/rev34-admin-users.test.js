@@ -63,3 +63,15 @@ test('usuarios e instituicoes: respostas concorrentes nao sobrescrevem estado at
   assert.match(ui, /let institutionRequestId = 0/);
   assert.match(ui, /requestId !== institutionRequestId/);
 });
+
+
+test('usuarios: falhas antigas nao apagam dados novos nem liberam refresh prematuramente', () => {
+  assert.match(ui, /requestId !== userRequestId \|\| !result\.isConnected\) return;\s*users = \[\]/);
+  assert.match(ui, /finally \{ if \(requestId === userRequestId\) refresh\.disabled = false; \}/);
+});
+
+test('instituicoes: somente a resposta vigente confirma novos dados no estado compartilhado', () => {
+  assert.match(ui, /return \{ instituicoes: data\.instituicoes, consultedAt: new Date\(\) \}/);
+  assert.match(ui, /requestId !== institutionRequestId \|\| !result\.isConnected\) return;\s*items = updated\.instituicoes/);
+  assert.match(ui, /if \(requestId === institutionRequestId\) refresh\.disabled = false/);
+});

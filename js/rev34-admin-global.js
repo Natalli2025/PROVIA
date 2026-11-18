@@ -60,8 +60,7 @@
         if (!response.ok) throw new Error('Não foi possível atualizar as instituições.');
         const data = await response.json();
         if (data.ok !== true || data.admin_global !== true || !Array.isArray(data.instituicoes)) throw new Error('Resposta inválida da API.');
-        items = data.instituicoes;
-        lastUpdated = new Date();
+        return { instituicoes: data.instituicoes, consultedAt: new Date() };
       }
       const shell = el('div', 'pv34-admin-shell');
       const side = el('aside', 'pv34-admin-sidebar');
@@ -125,8 +124,10 @@
             const requestId = ++institutionRequestId;
             refresh.disabled = true; feedback.textContent = 'Atualizando consulta autorizada...';
             try {
-              await refreshInstitutions();
-              if (activeArea !== 'instituicoes' || generation !== activeGeneration || requestId !== institutionRequestId) return;
+              const updated = await refreshInstitutions();
+              if (activeArea !== 'instituicoes' || generation !== activeGeneration || requestId !== institutionRequestId || !result.isConnected) return;
+              items = updated.instituicoes;
+              lastUpdated = updated.consultedAt;
               heading.textContent = 'Instituições cadastradas (' + items.length + ')';
               const current = status.value;
               status.replaceChildren();
@@ -136,9 +137,9 @@
               status.value = current;
               renderResults();
             } catch (_) {
-              if (activeArea === 'instituicoes' && generation === activeGeneration && requestId === institutionRequestId)
+              if (activeArea === 'instituicoes' && generation === activeGeneration && requestId === institutionRequestId && result.isConnected)
                 feedback.textContent = 'Falha ao atualizar. Os dados anteriores foram mantidos.';
-            } finally { refresh.disabled = false; }
+            } finally { if (requestId === institutionRequestId) refresh.disabled = false; }
           });
           toolbar.append(search, status, refresh);
           content.append(heading, toolbar, result, feedback);
@@ -196,11 +197,11 @@
               if (activeArea !== 'usuarios' || generation !== activeGeneration || requestId !== userRequestId || !result.isConnected) return;
               users = payload.usuarios; renderUsers();
             } catch (error) {
-              if (activeArea !== 'usuarios' || generation !== activeGeneration || !result.isConnected) return;
+              if (activeArea !== 'usuarios' || generation !== activeGeneration || requestId !== userRequestId || !result.isConnected) return;
               users = [];
               feedback.textContent = 'Consulta indisponível: ' + error.message + '. Nenhum dado fictício foi exibido.';
               result.replaceChildren();
-            } finally { refresh.disabled = false; }
+            } finally { if (requestId === userRequestId) refresh.disabled = false; }
           }
           search.addEventListener('input', renderUsers);
           refresh.addEventListener('click', loadUsers);

@@ -54,3 +54,12 @@ test('usuarios: descarta respostas atrasadas e limpa dados apos falha de autoriz
   assert.match(ui, /users = \[\];\s*feedback\.textContent = 'Consulta indisponível/);
   assert.match(ui, /result\.replaceChildren\(\);/);
 });
+
+
+test('usuarios e instituicoes: respostas concorrentes nao sobrescrevem estado atual', () => {
+  assert.match(ui, /let userRequestId = 0/);
+  assert.match(ui, /const requestId = \+\+userRequestId/);
+  assert.match(ui, /requestId !== userRequestId/);
+  assert.match(ui, /let institutionRequestId = 0/);
+  assert.match(ui, /requestId !== institutionRequestId/);
+});

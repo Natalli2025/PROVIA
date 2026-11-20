@@ -35,6 +35,9 @@ function createDemandasWriteHandler({verifyToken,createClient,action,env=process
   let authId, body;
   try{authId=await verifyToken(req);assertUuid(authId,'authId')}catch(e){return send(e.status===503?503:401,e.status===503?'AUTH_NAO_CONFIGURADO':'NAO_AUTENTICADO')}
   try{
+   const length=Number(req.headers?.['content-length']);
+   if(Number.isFinite(length) && length>32768) return send(413,'CORPO_EXCEDE_LIMITE');
+   if(req.headers?.['content-type'] && !/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'])) return send(415,'TIPO_DE_CONTEUDO_INVALIDO');
    body=action==='criar'?parseBody(req.body):parseTransition(req.body);
   }catch{return send(400,'PARAMETROS_INVALIDOS')}
   let client,tx=false;
@@ -53,7 +56,8 @@ function createDemandasWriteHandler({verifyToken,createClient,action,env=process
    if(tx)await client.query('ROLLBACK').catch(()=>{});
    if(e.code==='42501')return send(403,'ACESSO_NEGADO');
    if(e.code==='40001')return send(409,'CONFLITO_STATUS');
-   if(e.code==='22023'||e.code==='23514')return send(409,'TRANSICAO_INVALIDA');
+   if(e.code==='22023')return send(action==='criar'?400:409,action==='criar'?'PARAMETROS_INVALIDOS':'TRANSICAO_INVALIDA');
+   if(e.code==='23514')return send(409,'HISTORICO_INCONSISTENTE');
    if(e.code==='P0002')return send(404,'DEMANDA_NAO_ENCONTRADA');
    return send(503,'ESCRITA_INDISPONIVEL');
   }finally{if(client)await client.end().catch(()=>{})}

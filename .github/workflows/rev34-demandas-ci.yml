@@ -25,5 +25,10 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Run all tests
         run: npm test
-      - name: Build
+      - name: Build (isolated REV34 profile)
+        env:
+          PROVIA_ENV: develop-rev34
+          PROVIA_NEON_BRANCH_ID: br-lively-cloud-b53hds9q
+          NEON_AUTH_BASE_URL: https://ep-spring-dew-b5fekedu.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth
+          VERCEL_ENV: preview
         run: npm run build

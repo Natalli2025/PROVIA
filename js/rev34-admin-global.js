@@ -20,9 +20,9 @@
   function cnpjValido(value) {
     const input = String(value || '').trim();
     if (!input) return true;
-    if (!/^(?:\\d{14}|\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}-\\d{2})$/.test(input)) return false;
-    const digits = input.replace(/\\D/g, '');
-    if (/^(\\d)\\1{13}$/.test(digits)) return false;
+    if (!/^(?:\d{14}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/.test(input)) return false;
+    const digits = input.replace(/\D/g, '');
+    if (/^(\d)\1{13}$/.test(digits)) return false;
     function digit(weights) {
       const sum = weights.reduce((total, weight, i) => total + Number(digits[i]) * weight, 0);
       const remainder = sum % 11;

@@ -1,10 +1,10 @@
 'use strict';
-// Execute ONLY on temporary Neon branch br-odd-frost-b55z7bd1.
+// Execute ONLY on disposable Neon branch br-curly-queen-b5uoz7l8.
 // DATABASE_URL must be direct Neon endpoint; never commit credentials.
 const { Client } = require('pg');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
-const BRANCH='br-odd-frost-b55z7bd1';
+const BRANCH='br-curly-queen-b5uoz7l8';
 const AUTH='ec8f949c-5584-4c54-8909-92b222bd262f';
 const USER='4faa58c9-2e84-44ab-b7c5-e6562405c88c';
 const INST='5e5d826d-18df-4a16-a443-c2f4c81eba75';
@@ -16,6 +16,12 @@ const parsed=new URL(url);
 if (!parsed.hostname.endsWith('.neon.tech') || parsed.hostname.includes('-pooler.') ||
     !['require','verify-full'].includes(parsed.searchParams.get('sslmode')))
  throw Error('Exige conexao direta Neon com TLS');
+// Pin the endpoint to the explicitly authorized branch, never to production.
+const EXPECTED_ENDPOINT=process.env.PROVIA_TEST_EXPECTED_ENDPOINT;
+if (!EXPECTED_ENDPOINT || !/^[a-z0-9-]+$/.test(EXPECTED_ENDPOINT) ||
+    ![EXPECTED_ENDPOINT+'.c-7.us-east-2.aws.neon.tech',EXPECTED_ENDPOINT+'-pooler.c-7.us-east-2.aws.neon.tech'].includes(parsed.hostname) ||
+    parsed.pathname!=='/neondb')
+ throw Error('Endpoint Neon da branch isolada nao confirmado');
 const make=()=>new Client({connectionString:url,connectionTimeoutMillis:10000,
   query_timeout:20000,statement_timeout:20000});
 const admin=make(),a=make(),b=make(),check=make();

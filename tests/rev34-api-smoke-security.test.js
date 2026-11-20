@@ -17,6 +17,8 @@ test('health allows GET and rejects other methods without database', async () =>
   await handler({ method: 'GET' }, ok);
   assert.equal(ok.code, 200);
   assert.equal(ok.body.ok, true);
+  assert.equal(ok.headers['Cache-Control'], 'no-store');
+  assert.equal(ok.headers.Allow, 'GET');
   const invalid = response();
   await handler({ method: 'POST' }, invalid);
   assert.equal(invalid.code, 405);
@@ -49,5 +51,24 @@ test('me fails closed without REV34 environment before authentication or databas
       if (old[key] === undefined) delete process.env[key];
       else process.env[key] = old[key];
     }
+  }
+});
+
+
+test('health reports the actual Vercel environment without exposing secrets', async () => {
+  const handler = require('../api/health');
+  const original = process.env.VERCEL_ENV;
+  try {
+    for (const [value, expected] of [['preview', 'preview'], ['production', 'producao'], ['development', 'desenvolvimento']]) {
+      process.env.VERCEL_ENV = value;
+      const res = response();
+      await handler({ method: 'GET' }, res);
+      assert.equal(res.code, 200);
+      assert.equal(res.body.ambiente, expected);
+      assert.deepEqual(Object.keys(res.body).sort(), ['ambiente', 'ok', 'servico', 'sistema']);
+    }
+  } finally {
+    if (original === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = original;
   }
 });

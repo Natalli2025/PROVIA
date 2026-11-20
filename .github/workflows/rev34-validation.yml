@@ -2,7 +2,7 @@ name: REV34 - Validacao isolada
 
 on:
   push:
-    branches: [develop-rev34, rev34-modularizacao-validacao]
+    branches: [develop-rev34, rev34-modularizacao-validacao, 'audit/rev34-regressao-estatica-20261118']
   pull_request:
     branches: [develop-rev34, rev34-modularizacao-validacao]
   workflow_dispatch:

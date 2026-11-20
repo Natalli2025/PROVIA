@@ -1,0 +1,58 @@
+/* Extensão visual isolada do painel administrativo REV34 */
+.pv34-admin-host{padding:0!important;overflow:hidden}
+.pv34-admin-host>h1,.pv34-admin-host>p{display:none}
+.pv34-admin-shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:600px;background:#f5f8fd;color:#173254;border-radius:14px;overflow:hidden}
+.pv34-admin-sidebar{background:#102c55;color:#fff;padding:28px 16px}
+.pv34-admin-brand{font-size:27px;font-weight:850;letter-spacing:2px;padding:0 12px}
+.pv34-admin-sidecaption{font-size:10px;letter-spacing:1.7px;color:#a8c4e8;margin:4px 12px 30px}
+.pv34-admin-nav{display:grid;gap:6px}
+.pv34-admin-navitem{font:inherit;font-size:13px;text-align:left;border:0;background:transparent;color:#dbe8f8;border-radius:9px;padding:12px 13px;cursor:pointer}
+.pv34-admin-navitem:hover,.pv34-admin-navitem.is-active{background:#1e548e;color:white}
+.pv34-admin-navitem.is-active{border-left:3px solid #e52c4f}
+.pv34-admin-main{padding:32px;min-width:0}
+.pv34-admin-kicker{font-size:11px;letter-spacing:2px;font-weight:750;color:#0c62a9}
+.pv34-admin-intro h2{font-size:27px;color:#112f57;margin:7px 0}
+.pv34-admin-intro>p:last-child{max-width:780px;color:#61748c;line-height:1.6}
+.pv34-admin-content{margin-top:28px}
+.pv34-admin-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.pv34-admin-card,.pv34-admin-pending{background:white;border:1px solid #dce6f3;border-radius:14px;padding:22px}
+.pv34-admin-card span,.pv34-admin-card small{display:block;color:#657b95}
+.pv34-admin-card strong{display:block;font-size:34px;color:#075ba5;margin:9px 0}
+.pv34-admin-content h3{color:#153a68;font-size:19px}
+.pv34-admin-table-wrap{overflow-x:auto;background:white;border:1px solid #dce6f3;border-radius:12px}
+.pv34-admin-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.pv34-admin-table th,.pv34-admin-table td{padding:15px;border-bottom:1px solid #e8eef6}
+.pv34-admin-table th{background:#f3f7fc;color:#33577c}
+.pv34-admin-status{font-weight:700;color:#116b73}
+.pv34-admin-note{font-size:13px;color:#657b95;line-height:1.6}
+.pv34-admin-error{padding:22px;color:#9b2338}
+@media(max-width:760px){.pv34-admin-shell{grid-template-columns:1fr}.pv34-admin-sidebar{padding:18px}.pv34-admin-nav{display:flex;overflow-x:auto}.pv34-admin-navitem{white-space:nowrap}.pv34-admin-main{padding:20px}.pv34-admin-cards{grid-template-columns:1fr}}
+
+.pv34-admin-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.pv34-admin-search,.pv34-admin-filter{font:inherit;font-size:14px;border:1px solid #cbd9e9;border-radius:9px;background:white;color:#173254;padding:11px 13px;min-width:170px}
+.pv34-admin-search{flex:1 1 220px}
+.pv34-admin-refresh{font:inherit;font-size:14px;border:1px solid #1764a6;border-radius:9px;background:#0c5c9f;color:white;padding:11px 16px;cursor:pointer}
+.pv34-admin-refresh:disabled{opacity:.6;cursor:wait}
+.pv34-admin-empty{padding:22px;background:white;border:1px solid #dce6f3;border-radius:12px;color:#61748c}
+
+/* Formulário institucional e acessibilidade */
+.pv34-admin-pending[hidden]{display:none!important}
+.pv34-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.pv34-admin-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:650;color:#254a71}
+.pv34-admin-field .pv34-admin-search,.pv34-admin-field .pv34-admin-filter{width:100%;min-width:0;box-sizing:border-box}
+.pv34-admin-form .pv34-admin-note{grid-column:1/-1}
+.pv34-admin-form .pv34-admin-refresh{justify-self:start}
+.pv34-admin-navitem:focus-visible,.pv34-admin-refresh:focus-visible,.pv34-admin-search:focus-visible,.pv34-admin-filter:focus-visible{outline:3px solid #e52c4f;outline-offset:2px}
+@media(max-width:760px){.pv34-admin-form{grid-template-columns:1fr}}
+
+/* REV.34: isolamento de controles contra regras globais do legado.
+   Inputs da tela antiga herdavam altura/flex e distorciam o formulario. */
+.pv34-admin-shell .pv34-admin-form{align-items:start;grid-auto-rows:min-content}
+.pv34-admin-shell .pv34-admin-form .pv34-admin-field{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
+.pv34-admin-shell .pv34-admin-form .pv34-admin-field>span{display:block;font-size:13px;line-height:1.4;margin:0 0 3px}
+.pv34-admin-shell .pv34-admin-form input.pv34-admin-search,
+.pv34-admin-shell .pv34-admin-form select.pv34-admin-filter{display:block!important;flex:none!important;position:static!important;float:none!important;width:100%!important;height:44px!important;min-height:44px!important;max-height:44px!important;padding:10px 12px!important;margin:0!important;line-height:22px!important;box-sizing:border-box!important;resize:none!important;vertical-align:middle!important;box-shadow:none}
+.pv34-admin-shell .pv34-admin-form input.pv34-admin-search:focus,
+.pv34-admin-shell .pv34-admin-form select.pv34-admin-filter:focus{border-color:#0c5c9f;box-shadow:0 0 0 3px rgba(12,92,159,.12)}
+.pv34-admin-shell .pv34-admin-form .pv34-admin-refresh{min-height:42px;height:auto;align-self:start}
+@media(max-width:760px){.pv34-admin-shell .pv34-admin-form{grid-template-columns:minmax(0,1fr)}}

@@ -1,7 +1,6 @@
 'use strict';
 const { validateRev34Environment } = require('./rev34-environment');
 const { assertUuid } = require('./demandas-repository');
-const { createDemandasHandler } = require('./demandas-handler');
 
 function parseBody(body) {
  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new TypeError('body');
@@ -25,17 +24,17 @@ function parseTransition(body) {
  if (body.justificativa!=null && (typeof body.justificativa!=='string' || body.justificativa.length>2000)) throw new TypeError('justificativa');
  return body;
 }
-function createDemandasWriteHandler({verifyToken,createClient,env=process.env}) {
+function createDemandasWriteHandler({verifyToken,createClient,action,env=process.env}) {
+ if(!['criar','transicionar'].includes(action)) throw new TypeError('action');
  return async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Allow','POST');
   const send=(status,codigo)=>res.status(status).json({ok:false,codigo});
   if(req.method!=='POST') return send(405,'METODO_NAO_PERMITIDO');
   if(!validateRev34Environment(env).ok || env.PROVIA_DEMANDAS_WRITE_ENABLED!=='true') return send(503,'ESCRITA_NAO_HABILITADA');
-  let authId, body, action;
+  let authId, body;
   try{authId=await verifyToken(req);assertUuid(authId,'authId')}catch(e){return send(e.status===503?503:401,e.status===503?'AUTH_NAO_CONFIGURADO':'NAO_AUTENTICADO')}
   try{
-   action=req.url?.split('?')[0]?.endsWith('/transicionar')?'transicionar':'criar';
    body=action==='criar'?parseBody(req.body):parseTransition(req.body);
   }catch{return send(400,'PARAMETROS_INVALIDOS')}
   let client,tx=false;

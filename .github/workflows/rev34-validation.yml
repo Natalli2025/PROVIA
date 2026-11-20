@@ -2,7 +2,7 @@ name: REV34 - Validacao isolada
 
 on:
   push:
-    branches: [develop-rev34, rev34-modularizacao-validacao]
+    branches: [develop-rev34, rev34-modularizacao-validacao, 'audit/rev34-regressao-estatica-20261118']
   pull_request:
     branches: [develop-rev34, rev34-modularizacao-validacao]
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Node.js 24
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        uses: actions/setup-node@49933ea5288ca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
           cache: npm

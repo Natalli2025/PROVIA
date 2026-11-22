@@ -15,7 +15,10 @@ module.exports = async function handler(req, res) {
   }
   let authId;
   try { authId = await verificarToken(req); }
-  catch (error) { return res.status(error.status || 503).json({ ok: false, erro: error.message }); }
+  catch (error) {
+    console.error('PROVIA Me: autenticacao falhou', { etapa: 'token', status: error.status || 503 });
+    return res.status(error.status || 503).json({ ok: false, erro: error.message });
+  }
   // ETAPA 2 - Conectar ao Neon PostgreSQL
   const client = new Client({
     connectionString: process.env.DATABASE_URL,
@@ -84,10 +87,12 @@ module.exports = async function handler(req, res) {
     });
 
   } catch (error) {
-    console.error(
-      'PROVIA Me: falha na autorização:',
-      error.name
-    );
+    console.error('PROVIA Me: falha na autorizacao', {
+      etapa,
+      codigo: typeof error.code === 'string' ? error.code : 'UNCLASSIFIED',
+      tipo: error.name || 'Error',
+      // Nunca registrar JWT, identificadores de usuario, SQL ou credenciais.
+    });
 
     if (transacaoAberta) {
       await client.query('ROLLBACK').catch(() => {});

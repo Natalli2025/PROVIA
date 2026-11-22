@@ -1,5 +1,6 @@
 'use strict';
 const { validateRev34Environment } = require('./rev34-environment');
+const { assertLeastPrivilegeSession } = require('./db-role-guard');
 const { assertUuid, listarDemandasInstituicao, obterDemandaInstituicao } = require('./demandas-repository');
 
 function parseQuery(req) {
@@ -44,6 +45,7 @@ function createDemandasHandler({ verifyToken, createClient, env = process.env })
       await client.connect();
       await client.query('BEGIN READ ONLY'); transaction = true;
       await client.query('SET LOCAL ROLE provia_api');
+      await assertLeastPrivilegeSession(client);
       await client.query("SELECT set_config('app.usuario_auth_id', $1, true)", [authId]);
       const access = await client.query('SELECT (provia.usuario_e_admin_global() OR provia.usuario_pertence_instituicao($1::uuid)) AS permitido', [query.institutionId]);
       if (access.rows[0]?.permitido !== true) {

@@ -10,7 +10,14 @@ async function verificarToken(req) {
       verifier = createNeonTokenVerifier();
       configKey = nextKey;
     }
-  } catch { throw Object.assign(new Error('Autenticacao nao configurada'), { status: 503 }); }
+  } catch (error) {
+    const permitidos = new Set(['NEON_AUTH_VERIFICACAO_NAO_CONFIGURADA', 'NEON_AUTH_ORIGEM_INVALIDA', 'AUTH_BRANCH_MISMATCH']);
+    console.error('PROVIA Auth: configuracao invalida', {
+      etapa: 'configuracao_auth',
+      codigo: permitidos.has(error.message) ? error.message : 'AUTH_CONFIG_INVALIDA'
+    });
+    throw Object.assign(new Error('Autenticacao nao configurada'), { status: 503 });
+  }
   try { return (await verifier(req.headers.authorization)).authUserId; }
   catch { throw Object.assign(new Error('Token invalido ou ausente'), { status: 401 }); }
 }

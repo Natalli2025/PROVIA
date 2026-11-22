@@ -38,11 +38,13 @@ module.exports = async function handler(req, res) {
     transacaoAberta = true;
 
     // Assumir temporariamente o papel restrito
+    etapa = 'papel_restrito';
     await client.query(
       'SET LOCAL ROLE provia_api'
     );
 
     // Identidade obtida exclusivamente do JWT validado
+    etapa = 'identidade';
     await client.query(
       `SELECT set_config(
         'app.usuario_auth_id',

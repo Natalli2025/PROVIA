@@ -1,0 +1,34 @@
+name: REV34 Demandas CI
+on:
+  push:
+    branches:
+      - feat/rev34-demandas-sql-seguranca-20261120
+  pull_request:
+    branches:
+      - audit/rev34-regressao-estatica-20261118
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Run all tests
+        run: npm test
+      - name: Build (isolated REV34 profile)
+        env:
+          PROVIA_ENV: develop-rev34
+          PROVIA_NEON_BRANCH_ID: br-lively-cloud-b53hds9q
+          NEON_AUTH_BASE_URL: https://ep-spring-dew-b5fekedu.neonauth.c-7.us-east-2.aws.neon.tech/neondb/auth
+          VERCEL_ENV: preview
+        run: npm run build

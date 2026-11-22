@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feat/rev34-demandas-sql-seguranca-20261120
+      - fix/rev34-p0-db-role-guard-20261122
   pull_request:
     branches:
       - audit/rev34-regressao-estatica-20261118

@@ -1,5 +1,6 @@
 'use strict';
 const { validateRev34Environment } = require('./rev34-environment');
+const { assertLeastPrivilegeSession } = require('./db-role-guard');
 const { assertUuid } = require('./demandas-repository');
 
 function parseBody(body) {
@@ -44,6 +45,7 @@ function createDemandasWriteHandler({verifyToken,createClient,action,env=process
   try{
    client=createClient();await client.connect();await client.query('BEGIN');tx=true;
    await client.query('SET LOCAL ROLE provia_api');
+      await assertLeastPrivilegeSession(client);
    await client.query("SELECT set_config('app.usuario_auth_id',$1,true)",[authId]);
    const result=action==='criar'
     ?await client.query('SELECT provia.rev34_criar_demanda($1,$2,$3,$4,$5,$6,$7,NULL) AS id',

@@ -4,11 +4,17 @@ import { createAuthClient } from "@neon/auth";
 // REV.34: public URL validated at build time.
 const PROVIA_AUTH_URL = __PROVIA_AUTH_URL__;
 
-const authClient = createAuthClient(PROVIA_AUTH_URL, {
-  fetchOptions: {
-    credentials: "include"
-  }
-});
+const authClient = PROVIA_AUTH_URL
+  ? createAuthClient(PROVIA_AUTH_URL, {
+      fetchOptions: {
+        credentials: "include"
+      }
+    })
+  : new Proxy({}, {
+      get() {
+        throw new Error("Serviço de autenticação indisponível.");
+      }
+    });
 
 // Autenticação por e-mail e senha
 async function proviaAuthLogin(email, password) {

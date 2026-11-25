@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 const source = fs.readFileSync(path.join(__dirname, '../js/rev34-admin-global.js'), 'utf8');
-const match = source.match(/  function cnpjValido\(value\) \{[\s\S]*?\n  \}\n  function buildInstitutions/);
+const match = source.match(/  function cnpjValido\(value\) \{[\s\S]*?\n  \}\r?\n  function buildInstitutions/);
 assert.ok(match, 'Validador do formulário precisa existir');
 const fn = match[0].replace(/\n  function buildInstitutions$/, '');
 const validar = vm.runInNewContext('(' + fn.trim() + ')');

@@ -1,29 +1,90 @@
 'use strict';
-const {validateFile,makeObjectKey}=require('./file-policy');
-// trustedContext SOMENTE pode ser produzido após validar JWT e vínculo no servidor.
-// Este serviço não deve ser exposto como endpoint até a autenticação estar pronta.
-function assertTrusted(ctx, institutionId, deliveryId) {
-  if (!ctx || ctx.verified !== true || ctx.institutionId!==institutionId ||
-      typeof ctx.userId!=='string' || !ctx.userId ||
-      !Array.isArray(ctx.allowedDeliveryIds) || !ctx.allowedDeliveryIds.includes(deliveryId))
-    throw new Error('ACESSO_NEGADO');
-}
-async function prepareUpload({storage,ctx,institutionId,deliveryId,file}) {
-  assertTrusted(ctx,institutionId,deliveryId);
+
+const {validateFile,makeObjectKey,MIME_TYPES}=require('./file-policy');
+const {assertWriteAuthorized,validateStorageKey,isUuid}=require('./storage-authorization');
+const {runStorageTransaction}=require('../server/storage-transaction');
+const {createUploadTicketService}=require('../server/upload-tickets');
+const {createNeonUploadTicketStore}=require('../server/neon-upload-ticket-store');
+const {createTransactionalUploadConfirmation}=require('../server/transactional-upload-confirmation');
+
+// Server-only. Never accept dependencies or ctx from a request body.
+// HTTP exposure remains blocked until database permissions are approved.
+
+async function prepareUpload({
+  storage,pool,ctx,institutionId,deliveryId,file
+}) {
+  assertWriteAuthorized(ctx,institutionId,deliveryId);
+
   const checked=validateFile(file);
-  const key=makeObjectKey({institutionId,deliveryId,type:checked.type});
-  return {key,url:await storage.presignUpload({key,type:checked.type,size:checked.size}),expiresInSeconds:Object.hasOwn(storage,'uploadExpiresInSeconds') ? storage.uploadExpiresInSeconds : 300};
+
+  if (!storage ||
+      storage.provider!=='SUPABASE_STORAGE' ||
+      typeof storage.presignUpload!=='function')
+    throw new Error('STORAGE_NAO_CONFIGURADO');
+
+  if (!pool || typeof pool.connect!=='function')
+    throw new Error('TICKET_STORE_NAO_CONFIGURADO');
+
+  if (!Object.hasOwn(ctx,'authUserId') ||
+      !isUuid(ctx.authUserId))
+    throw new Error('IDENTIDADE_SQL_INVALIDA');
+
+  const key=makeObjectKey({
+    institutionId,deliveryId,type:checked.type
+  });
+
+  const issued=await runStorageTransaction({
+    pool,
+    authUserId:ctx.authUserId,
+    operation:async client=>{
+      const ticketService=createUploadTicketService({
+        ticketStore:createNeonUploadTicketStore(client)
+      });
+
+      return ticketService.issue({
+        ctx,institutionId,deliveryId,file:checked,key
+      });
+    }
+  });
+
+  const url=await storage.presignUpload({
+    key,type:checked.type,size:checked.size
+  });
+
+  if (typeof url!=='string' || !url.startsWith('https://'))
+    throw new Error('STORAGE_ASSINATURA_UPLOAD_FALHOU');
+
+  return {
+    key,
+    url,
+    ticket:issued.ticket,
+    ticketExpiresAt:issued.expiresAt,
+    expiresInSeconds:null
+  };
 }
-async function confirmUpload({storage,db,ctx,institutionId,deliveryId,file,key}) {
-  assertTrusted(ctx,institutionId,deliveryId);
+
+async function confirmUpload({
+  storage,pool,ctx,institutionId,deliveryId,file,key,ticket
+}) {
+  assertWriteAuthorized(ctx,institutionId,deliveryId);
+
   const checked=validateFile(file);
-  const prefix=`instituicoes/${institutionId}/entregas/${deliveryId}/`;
-  if (typeof key!=='string' || !key.startsWith(prefix) || key.includes('..')) throw new Error('CHAVE_INVALIDA');
-  const object=await storage.head({key});
-  if (Number(object.ContentLength)!==checked.size || object.ContentType!==checked.type) throw new Error('ARQUIVO_DIVERGENTE');
-  // A autorização e a validade da entrega devem ser rechecadas na transação do servidor.
-  // Este método não grava metadados sem uma integração transacional autorizada.
-  if (!db || typeof db.saveVerifiedFile!=='function') throw new Error('PERSISTENCIA_NAO_CONFIGURADA');
-  return db.saveVerifiedFile({deliveryId,userId:ctx.userId,name:checked.name,type:checked.type,size:checked.size,provider:storage.provider || 'CLOUDFLARE_R2',key,institutionId});
+  validateStorageKey(key,institutionId,deliveryId);
+
+  if (!key.endsWith(MIME_TYPES[checked.type]))
+    throw new Error('ARQUIVO_DIVERGENTE');
+
+  if (typeof ticket!=='string' || !/^[0-9a-f]{64}$/.test(ticket))
+    throw new Error('TICKET_INVALIDO');
+
+  const confirm=createTransactionalUploadConfirmation({
+    pool,storage
+  });
+
+  return confirm({
+    ctx,institutionId,deliveryId,
+    file:checked,key,ticket
+  });
 }
+
 module.exports={prepareUpload,confirmUpload};

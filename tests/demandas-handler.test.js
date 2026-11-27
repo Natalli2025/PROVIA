@@ -14,6 +14,7 @@ function setup(options={}) {
   const calls=[];
   const client={ async connect(){calls.push('connect');}, async end(){calls.push('end');}, async query(sql,args){
     calls.push({sql,args});
+    if(sql.includes('AS seguro')) return {rows:[{seguro: options.unsafeRole !== true}]};
     if(sql.includes('AS permitido')) return {rows:[{permitido: options.allowed !== false}]};
     if(sql.includes('FROM provia.demandas')) { if(options.fail) throw Error('private SQL details'); return {rows:options.rows||[]}; }
     return {rows:[]};
@@ -27,6 +28,7 @@ test('GET verifies identity, scope and read-only transaction before parameterize
   assert.equal(res.statusCode,200); assert.equal(res.body.demandas.length,1); assert.equal(res.headers['Cache-Control'],'no-store');
   assert.deepEqual(calls.slice(0,4),['verify','connect',{sql:'BEGIN READ ONLY',args:undefined},{sql:'SET LOCAL ROLE provia_api',args:undefined}]);
   assert.deepEqual(calls.find(x=>x.sql?.includes('set_config')).args,[user]);
+  assert.ok(calls.some(x=>x.sql?.includes('AS seguro')));
   assert.deepEqual(calls.find(x=>x.sql?.includes('FROM provia.demandas')).args,[institution,25,0]);
   assert.equal(calls.at(-1),'end');
 });
@@ -51,4 +53,12 @@ test('hidden demand returns 404; SQL failure is rolled back without disclosing i
 test('query rejects arrays, duplicate keys, unexpected fields, invalid UUID and negative pagination',()=>{
   for(const query of [{instituicao_id:[institution]}, {instituicao_id:institution,offset:'-1'}, {instituicao_id:institution,role:'ADMIN_GLOBAL'}, {instituicao_id:'invalid'}])assert.throws(()=>parseQuery({query}));
   assert.throws(()=>parseQuery({url:'/?instituicao_id='+institution+'&instituicao_id='+institution}));
+});
+
+test('privileged DB session fails closed before identity context or demand reads',async()=>{
+ const {handler,calls}=setup({unsafeRole:true});const res=response();await handler(request(),res);
+ assert.equal(res.statusCode,503);
+ assert.ok(calls.some(x=>x.sql==='ROLLBACK'));
+ assert.ok(!calls.some(x=>x.sql?.includes('set_config')));
+ assert.ok(!calls.some(x=>x.sql?.includes('FROM provia.demandas')));
 });

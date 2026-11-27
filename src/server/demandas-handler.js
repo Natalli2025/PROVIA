@@ -1,5 +1,6 @@
 'use strict';
-const { validateRev34Environment } = require('./rev34-environment');
+const { validateRev34Environment, HOMOLOG_BRANCH_ID } = require('./rev34-environment');
+const { assertLeastPrivilegeSession } = require('./db-role-guard');
 const { assertUuid, listarDemandasInstituicao, obterDemandaInstituicao } = require('./demandas-repository');
 
 function parseQuery(req) {
@@ -32,7 +33,7 @@ function createDemandasHandler({ verifyToken, createClient, env = process.env })
     res.setHeader('Allow', 'GET');
     const send = (status, codigo) => res.status(status).json({ ok: false, codigo });
     if (req.method !== 'GET') return send(405, 'METODO_NAO_PERMITIDO');
-    if (!validateRev34Environment(env).ok || env.PROVIA_DEMANDAS_READ_ENABLED !== 'true') return send(503, 'AMBIENTE_NAO_HOMOLOGADO');
+    const ambiente = validateRev34Environment(env); if (!ambiente.ok || ambiente.branchId !== HOMOLOG_BRANCH_ID || env.PROVIA_DEMANDAS_READ_ENABLED !== 'true') return send(503, 'AMBIENTE_NAO_HOMOLOGADO');
     let authId, query;
     try { authId = await verifyToken(req); assertUuid(authId, 'authId'); }
     catch (error) { return send(error.status === 503 ? 503 : 401, error.status === 503 ? 'AUTH_NAO_CONFIGURADO' : 'NAO_AUTENTICADO'); }
@@ -44,6 +45,7 @@ function createDemandasHandler({ verifyToken, createClient, env = process.env })
       await client.connect();
       await client.query('BEGIN READ ONLY'); transaction = true;
       await client.query('SET LOCAL ROLE provia_api');
+      await assertLeastPrivilegeSession(client);
       await client.query("SELECT set_config('app.usuario_auth_id', $1, true)", [authId]);
       const access = await client.query('SELECT (provia.usuario_e_admin_global() OR provia.usuario_pertence_instituicao($1::uuid)) AS permitido', [query.institutionId]);
       if (access.rows[0]?.permitido !== true) {

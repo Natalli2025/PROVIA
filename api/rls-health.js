@@ -1,6 +1,14 @@
 'use strict';
 
 const { Client } = require('pg');
+const { safeErrorCode } = require('../src/server/safe-error-code');
+const {
+  validateRev34Environment,
+  HOMOLOG_BRANCH_ID
+} = require('../src/server/rev34-environment');
+const {
+  assertLeastPrivilegeSession
+} = require('../src/server/db-role-guard');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -18,7 +26,10 @@ module.exports = async function handler(req, res) {
   // Endpoint de diagnostico interno.
   // Nao disponibilizar publicamente sem autenticacao.
   const tokenEsperado = process.env.PROVIA_DIAGNOSTIC_TOKEN;
-  const autorizacao = req.headers.authorization || '';
+  const autorizacao =
+    typeof req.headers?.authorization === 'string'
+      ? req.headers.authorization
+      : '';
 
   if (!tokenEsperado) {
     return res.status(503).json({
@@ -46,12 +57,18 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  if (!process.env.DATABASE_URL) {
+  const ambiente = validateRev34Environment();
+
+  if (
+    !ambiente.ok ||
+    ambiente.branchId !== HOMOLOG_BRANCH_ID
+  ) {
     return res.status(503).json({
       ok: false,
-      erro: 'Banco nao configurado'
+      erro: 'Ambiente nao autorizado'
     });
   }
+
 
   const client = new Client({
     connectionString: process.env.DATABASE_URL,
@@ -70,10 +87,14 @@ module.exports = async function handler(req, res) {
 
     // Executa o teste com as permissoes da API.
     await client.query('SET LOCAL ROLE provia_api');
+    await assertLeastPrivilegeSession(client);
 
     const resultado = await client.query(`
       SELECT
         current_user AS perfil_ativo,
+        pg_catalog.row_security_active(
+          'provia.instituicoes'::regclass
+        ) AS rls_ativo,
         provia.auth_usuario_id() AS usuario_autenticado,
         COUNT(*)::integer AS instituicoes_visiveis
       FROM provia.instituicoes
@@ -87,14 +108,16 @@ module.exports = async function handler(req, res) {
 
     const aprovado =
       dados.perfil_ativo === 'provia_api' &&
+      dados.rls_ativo === true &&
       dados.usuario_autenticado === null &&
       dados.instituicoes_visiveis === 0;
 
     console.log('PROVIA API-10 - Teste RLS:', {
       aprovado,
-      perfil_ativo: dados.perfil_ativo,
+      perfil_restrito: dados.perfil_ativo === 'provia_api',
+      rls_ativo: dados.rls_ativo === true,
       sem_autenticacao: dados.usuario_autenticado === null,
-      instituicoes_visiveis: dados.instituicoes_visiveis
+      isolamento_confirmado: dados.instituicoes_visiveis === 0
     });
 
     return res.status(aprovado ? 200 : 409).json({
@@ -102,14 +125,15 @@ module.exports = async function handler(req, res) {
       sistema: 'PROVIA',
       teste: 'RLS sem autenticacao',
       perfil_ativo: dados.perfil_ativo,
-      usuario_autenticado: dados.usuario_autenticado,
+      rls_ativo: dados.rls_ativo === true,
+      usuario_autenticado: dados.usuario_autenticado !== null,
       instituicoes_visiveis: dados.instituicoes_visiveis,
       resultado: aprovado ? 'PASSOU' : 'NAO PASSOU'
     });
 
   } catch (error) {
     console.error('PROVIA API-10 - Falha no teste RLS:', {
-      codigo: error.code || 'ERRO_INTERNO'
+      codigo: safeErrorCode(error)
     });
 
     return res.status(503).json({

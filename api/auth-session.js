@@ -9,5 +9,13 @@ module.exports = async function handler(req, res) {
   try {
     const authId = await verificarToken(req);
     return res.status(200).json({ ok: true, autenticado: true, usuario_auth_id: authId });
-  } catch (error) { return res.status(error.status || 503).json({ ok: false, erro: error.message }); }
+  } catch (error) {
+    const status = error?.status === 401 ? 401 : 503;
+    return res.status(status).json({
+      ok: false,
+      erro: status === 401
+        ? 'Token invalido ou ausente'
+        : 'Autenticacao indisponivel'
+    });
+  }
 };

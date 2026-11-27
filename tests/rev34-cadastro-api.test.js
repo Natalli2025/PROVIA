@@ -3,8 +3,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const path = require('node:path');
+const { HOMOLOG_BRANCH_ID } = require('../src/server/rev34-profile');
+const { ROLE_GUARD_SQL } = require('../src/server/db-role-guard');
 // Banco simulado: nenhuma conexao real e criada neste arquivo de testes.
-process.env.DATABASE_URL = 'postgresql://fake:fake@localhost:5432/provia_test';
+const simulatedEnv = Object.freeze({
+  DATABASE_URL: 'postgresql://fake:fake@invalid.example/provia_test',
+  PROVIA_ADMIN_WRITE_ENABLED: 'true'
+});
 
 function loadHandler({ envOk = true, authId = '11111111-1111-4111-8111-111111111111', dbResponses = [], dbErrorCode = null } = {}) {
   const filename = path.resolve(__dirname, '../api/admin-cadastrar-instituicao.js');
@@ -17,18 +22,27 @@ function loadHandler({ envOk = true, authId = '11111111-1111-4111-8111-111111111
     async end() { closed++; }
     async query(sql, params) {
       calls.push({ sql, params });
+      if (sql === ROLE_GUARD_SQL) return { rows: [{ seguro: true }] };
       if (sql.includes('usuario_e_admin_global')) return { rows: [{ autorizado: dbResponses[0] ?? true }] };
       if (sql.includes('admin_cadastrar_instituicao') && dbErrorCode) throw Object.assign(new Error('DB_ERROR'), { code: dbErrorCode });
-      if (sql.includes('admin_cadastrar_instituicao')) return { rows: [{ id: 'new-id', nome: params[0] }] };
+      if (sql.includes('admin_cadastrar_instituicao')) return { rows: [{ id: '22222222-2222-4222-8222-222222222222', nome: params[0] }] };
       return { rows: [] };
     }
   }
   const stubs = {
-    '../src/server/rev34-environment': { validateRev34Environment: () => ({ ok: envOk }) },
+    '../src/server/rev34-environment': { validateRev34Environment: () => ({ ok: envOk, branchId: HOMOLOG_BRANCH_ID }) },
     pg: { Client: FakeClient },
     './_auth': { verificarToken: async () => authId }
   };
   const mod = new Module(filename, module);
+  const compile = mod._compile.bind(mod);
+  mod._compile = (source, name) => compile(
+    source.replace(
+      "'use strict';",
+      "'use strict'; const __testEnv = " + JSON.stringify(simulatedEnv) + ";"
+    ),
+    name
+  );
   mod.filename = filename;
   mod.paths = Module._nodeModulePaths(path.dirname(filename));
   Module._load = function(request, parent, isMain) {
@@ -36,11 +50,21 @@ function loadHandler({ envOk = true, authId = '11111111-1111-4111-8111-111111111
     return originalLoad.call(this, request, parent, isMain);
   };
   try {
-    mod._compile(require('node:fs').readFileSync(filename, 'utf8'), filename);
+    const source = require('node:fs').readFileSync(filename, 'utf8');
+    mod._compile(
+      source.replace(/\bprocess\.env\b/g, '__testEnv'),
+      filename
+    );
   } finally {
     Module._load = originalLoad;
   }
-  return { handler: mod.exports, calls, get connected() { return connected; }, get closed() { return closed; } };
+  return { handler: (req, res) => mod.exports({
+    ...req,
+    headers: {
+      'content-type': 'application/json',
+      ...req.headers
+    }
+  }, res), calls, get connected() { return connected; }, get closed() { return closed; } };
 }
 function response() {
   return { headers: {}, setHeader(k,v){this.headers[k]=v;}, status(n){this.code=n;return this;}, json(v){this.body=v;return this;} };

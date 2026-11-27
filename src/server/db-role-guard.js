@@ -28,8 +28,25 @@ async function assertLeastPrivilegeSession(client) {
   const result = await client.query(ROLE_GUARD_SQL);
 
   if (
-    result.rows?.length !== 1 ||
-    result.rows[0].seguro !== true
+    !result ||
+    typeof result !== 'object' ||
+    Array.isArray(result) ||
+    !Object.hasOwn(result, 'rows') ||
+    !Array.isArray(result.rows) ||
+    result.rows.length !== 1 ||
+    !Object.hasOwn(result.rows, 0)
+  ) {
+    throw new Error('PROVIA_DB_ROLE_UNSAFE');
+  }
+
+  const row = result.rows[0];
+
+  if (
+    !row ||
+    typeof row !== 'object' ||
+    Array.isArray(row) ||
+    !Object.hasOwn(row, 'seguro') ||
+    row.seguro !== true
   ) {
     throw new Error('PROVIA_DB_ROLE_UNSAFE');
   }

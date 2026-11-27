@@ -12,9 +12,9 @@ test('fluxo autorizado valida token, vinculo e registro antes de assinar',async(
  const flow=createAuthorizedDownloadFlow({
   verifyBearer:async h=>{calls.push('auth');assert.equal(h,'Bearer valid');return {authUserId:authId};},
   client:{query:async(sql,params)=>{
-   if(sql.includes('AS is_manager')) {calls.push('membership');assert.deepEqual(params,[authId,deliveryId,institutionId]);return {rows:[{user_id:userId,is_manager:true,is_participant:false,is_author:false}]};}
+   if(sql.includes('AS is_manager')) {calls.push('membership');assert.deepEqual(params,[authId,deliveryId,institutionId]);return {rows:[{user_id:userId,institution_id:institutionId,delivery_id:deliveryId,is_manager:true,is_participant:false,is_author:false}]};}
    calls.push('file');assert.deepEqual(params,[fileId,deliveryId,institutionId,userId]);
-   return {rows:[{entrega_id:deliveryId,instituicao_id:institutionId,armazenamento_provedor:'SUPABASE_STORAGE',armazenamento_chave:key}]};
+   return {rows:[{id:fileId,entrega_id:deliveryId,instituicao_id:institutionId,armazenamento_provedor:'SUPABASE_STORAGE',armazenamento_chave:key}]};
   }},
   storage:{provider:'SUPABASE_STORAGE',presignDownload:async()=>{calls.push('sign');return 'https://example.invalid/signed';}}
  });

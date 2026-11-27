@@ -1,5 +1,5 @@
 'use strict';
-const { validateRev34Environment } = require('./rev34-environment');
+const { validateRev34Environment, HOMOLOG_BRANCH_ID } = require('./rev34-environment');
 const { assertLeastPrivilegeSession } = require('./db-role-guard');
 const { assertUuid } = require('./demandas-repository');
 
@@ -32,14 +32,48 @@ function createDemandasWriteHandler({verifyToken,createClient,action,env=process
   res.setHeader('Allow','POST');
   const send=(status,codigo)=>res.status(status).json({ok:false,codigo});
   if(req.method!=='POST') return send(405,'METODO_NAO_PERMITIDO');
-  if(!validateRev34Environment(env).ok || env.PROVIA_DEMANDAS_WRITE_ENABLED!=='true') return send(503,'ESCRITA_NAO_HABILITADA');
+  const ambiente = validateRev34Environment(env); if(!ambiente.ok || ambiente.branchId !== HOMOLOG_BRANCH_ID || env.PROVIA_DEMANDAS_WRITE_ENABLED!=='true') return send(503,'ESCRITA_NAO_HABILITADA');
   let authId, body;
   try{authId=await verifyToken(req);assertUuid(authId,'authId')}catch(e){return send(e.status===503?503:401,e.status===503?'AUTH_NAO_CONFIGURADO':'NAO_AUTENTICADO')}
   try{
-   const length=Number(req.headers?.['content-length']);
-   if(Number.isFinite(length) && length>32768) return send(413,'CORPO_EXCEDE_LIMITE');
-   if(req.headers?.['content-type'] && !/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'])) return send(415,'TIPO_DE_CONTEUDO_INVALIDO');
+   const length=req.headers?.['content-length'];
+   if (length !== undefined) {
+     if (typeof length !== 'string' || !/^\d+$/.test(length)) {
+       return send(400,'PARAMETROS_INVALIDOS');
+     }
+     if (Number(length) > 32768) {
+       return send(413,'CORPO_EXCEDE_LIMITE');
+     }
+   }
+
+   const contentType=req.headers?.['content-type'];
+   if (typeof contentType !== 'string' ||
+       !/^application\/json(?:\s*;|$)/i.test(contentType)) {
+     return send(415,'TIPO_DE_CONTEUDO_INVALIDO');
+   }
+
    body=action==='criar'?parseBody(req.body):parseTransition(req.body);
+
+   if (action === 'transicionar') {
+     const transicoes = {
+       RECEBIDA: ['EM_TRIAGEM'],
+       EM_TRIAGEM: ['EM_ANALISE', 'REJEITADA'],
+       EM_ANALISE: ['APROVADA', 'REJEITADA']
+     };
+
+     if (!transicoes[body.status_esperado].includes(body.status_novo)) {
+       return send(409,'TRANSICAO_INVALIDA');
+     }
+
+     if (body.status_novo === 'REJEITADA' &&
+         Array.from((body.justificativa ?? '').trim()).length < 10) {
+       return send(409,'TRANSICAO_INVALIDA');
+     }
+   }
+
+   if (Buffer.byteLength(JSON.stringify(body),'utf8') > 32768) {
+     return send(413,'CORPO_EXCEDE_LIMITE');
+   }
   }catch{return send(400,'PARAMETROS_INVALIDOS')}
   let client,tx=false;
   try{
@@ -52,8 +86,13 @@ function createDemandasWriteHandler({verifyToken,createClient,action,env=process
       [body.titulo,body.descricao,body.origem,body.instituicao_responsavel_id,body.instituicao_origem_id,null,body.categoria??null])
     :await client.query('SELECT provia.rev34_transicionar_demanda($1,$2,$3,$4) AS id',
       [body.demanda_id,body.status_esperado,body.status_novo,body.justificativa??null]);
-   await client.query('COMMIT');tx=false;
-   return res.status(action==='criar'?201:200).json({ok:true,demanda_id:result.rows[0].id});
+   if (!Array.isArray(result?.rows) || result.rows.length !== 1) {
+     throw new Error('PROVIA_INVALID_WRITE_RESULT');
+    }
+    assertUuid(result.rows[0]?.id, 'demanda_id');
+    const demandaId = result.rows[0].id;
+    await client.query('COMMIT');tx=false;
+   return res.status(action==='criar'?201:200).json({ok:true,demanda_id:demandaId});
   }catch(e){
    if(tx)await client.query('ROLLBACK').catch(()=>{});
    if(e.code==='42501')return send(403,'ACESSO_NEGADO');

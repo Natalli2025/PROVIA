@@ -10,15 +10,23 @@ const MIME_TYPES = Object.freeze({
 });
 const MAX_BYTES = 20 * 1024 * 1024;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-function validateFile({name,type,size}) {
+function validateFile(file) {
+  if (!file || typeof file !== 'object' || Array.isArray(file))
+    throw new TypeError('ARQUIVO_INVALIDO');
+  const {name,type,size} = file;
   if (typeof name !== 'string' || !name.trim() || name.length > 255 ||
-      /[\\/\x00-\x1f]/.test(name)) throw new TypeError('NOME_ARQUIVO_INVALIDO');
-  if (!Object.hasOwn(MIME_TYPES,type)) throw new TypeError('TIPO_NAO_PERMITIDO');
+      /[\\/\x00-\x1f\x7f-\x9f]/.test(name)) throw new TypeError('NOME_ARQUIVO_INVALIDO');
+  if (typeof type !== 'string' || !Object.hasOwn(MIME_TYPES,type)) throw new TypeError('TIPO_NAO_PERMITIDO');
   if (!Number.isSafeInteger(size) || size < 1 || size > MAX_BYTES) throw new RangeError('TAMANHO_INVALIDO');
   return {name:name.trim(),type,size};
 }
-function makeObjectKey({institutionId,deliveryId,type}) {
-  if (!UUID.test(institutionId) || !UUID.test(deliveryId) || !Object.hasOwn(MIME_TYPES,type))
+function makeObjectKey(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    throw new TypeError('IDENTIFICADOR_INVALIDO');
+  const {institutionId,deliveryId,type} = input;
+  if (typeof institutionId !== 'string' || !UUID.test(institutionId) ||
+      typeof deliveryId !== 'string' || !UUID.test(deliveryId) ||
+      typeof type !== 'string' || !Object.hasOwn(MIME_TYPES,type))
     throw new TypeError('IDENTIFICADOR_INVALIDO');
   return `instituicoes/${institutionId}/entregas/${deliveryId}/${crypto.randomUUID()}${MIME_TYPES[type]}`;
 }

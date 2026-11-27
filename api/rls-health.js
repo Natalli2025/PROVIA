@@ -1,6 +1,7 @@
 'use strict';
 
 const { Client } = require('pg');
+const { safeErrorCode } = require('../src/server/safe-error-code');
 const {
   validateRev34Environment,
   HOMOLOG_BRANCH_ID
@@ -113,10 +114,10 @@ module.exports = async function handler(req, res) {
 
     console.log('PROVIA API-10 - Teste RLS:', {
       aprovado,
-      perfil_ativo: dados.perfil_ativo,
+      perfil_restrito: dados.perfil_ativo === 'provia_api',
       rls_ativo: dados.rls_ativo === true,
       sem_autenticacao: dados.usuario_autenticado === null,
-      instituicoes_visiveis: dados.instituicoes_visiveis
+      isolamento_confirmado: dados.instituicoes_visiveis === 0
     });
 
     return res.status(aprovado ? 200 : 409).json({
@@ -132,7 +133,7 @@ module.exports = async function handler(req, res) {
 
   } catch (error) {
     console.error('PROVIA API-10 - Falha no teste RLS:', {
-      codigo: error.code || 'ERRO_INTERNO'
+      codigo: safeErrorCode(error)
     });
 
     return res.status(503).json({

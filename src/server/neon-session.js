@@ -20,20 +20,79 @@ function createNeonTokenVerifier(env = process.env, dependencies = {}) {
   const verify = dependencies.jwtVerify || jwtVerify;
   const keyset = dependencies.keyset || createRemoteJWKSet(new URL(jwksUrl));
   return async function verifyBearer(header) {
-    if (typeof header !== 'string' || !/^Bearer [A-Za-z0-9._~-]+$/i.test(header)) throw new Error('NAO_AUTENTICADO');
+    const maxTokenBytes = 8192;
+
+    if (typeof header !== 'string' ||
+        header.length > maxTokenBytes + 7 ||
+        !/^Bearer /i.test(header)) {
+      throw Object.assign(new Error('NAO_AUTENTICADO'), { status: 401 });
+    }
+
+    const token = header.slice(7);
+
+    if (Buffer.byteLength(token, 'utf8') > maxTokenBytes ||
+        !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) ||
+        /\s/.test(token)) {
+      throw Object.assign(new Error('NAO_AUTENTICADO'), { status: 401 });
+    }
     try {
-      const { payload } = await verify(header.slice(7), keyset, {
+      const { payload } = await verify(token, keyset, {
         issuer: issuers, audience, algorithms: ['EdDSA'], requiredClaims: ['sub', 'exp', 'iss', 'aud']
       });
-      if (!UUID.test(payload.sub) || !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) throw new Error('TOKEN_INVALIDO');
+      if (!payload ||
+          typeof payload !== 'object' ||
+          Array.isArray(payload)) {
+        throw new Error('AUTH_INVALID_VERIFIER_RESULT');
+      }
+
+      if (typeof payload.sub !== 'string' ||
+          !UUID.test(payload.sub) ||
+          !Number.isFinite(payload.exp) ||
+          payload.exp <= Date.now() / 1000) {
+        throw new Error('TOKEN_INVALIDO');
+      }
       return Object.freeze({ authUserId: payload.sub });
     } catch (error) {
       // Fixed metadata only: never log JWT, claim values, cookies or headers.
-      const codes = ['ERR_JWT_CLAIM_VALIDATION_FAILED', 'ERR_JWT_EXPIRED',
-        'ERR_JWS_SIGNATURE_VERIFICATION_FAILED', 'ERR_JWKS_NO_MATCHING_KEY', 'ERR_JWS_INVALID'];
-      const claim = ['iss', 'aud', 'exp', 'sub', 'nbf'].includes(error.claim) ? error.claim : 'none';
-      console.warn('PROVIA_JWT_REJECTED', codes.includes(error.code) ? error.code : 'INVALID_TOKEN', claim);
-      throw new Error('NAO_AUTENTICADO');
+      const credentialCodes = [
+        'ERR_JWT_CLAIM_VALIDATION_FAILED',
+        'ERR_JWT_EXPIRED',
+        'ERR_JWT_INVALID',
+        'ERR_JWS_SIGNATURE_VERIFICATION_FAILED',
+        'ERR_JWKS_NO_MATCHING_KEY',
+        'ERR_JWS_INVALID',
+        'ERR_JOSE_ALG_NOT_ALLOWED'
+      ];
+      const providerCodes = [
+        'ERR_JWKS_TIMEOUT',
+        'ERR_JWKS_INVALID',
+        'ERR_JWK_INVALID',
+        'ERR_JWKS_MULTIPLE_MATCHING_KEYS',
+        'ERR_JOSE_GENERIC',
+        'ERR_JOSE_NOT_SUPPORTED',
+        'ECONNREFUSED',
+        'ECONNRESET',
+        'ETIMEDOUT',
+        'ENOTFOUND',
+        'EAI_AGAIN'
+      ];
+      const code = error?.code;
+      const invalidToken =
+        credentialCodes.includes(code) ||
+        error?.message === 'TOKEN_INVALIDO';
+
+      if (invalidToken) {
+        const claim = ['iss', 'aud', 'exp', 'sub', 'nbf'].includes(error?.claim)
+          ? error.claim : 'none';
+        console.warn('PROVIA_JWT_REJECTED',
+          credentialCodes.includes(code) ? code : 'INVALID_TOKEN', claim);
+        throw Object.assign(new Error('NAO_AUTENTICADO'), { status: 401 });
+      }
+
+      console.warn('PROVIA_AUTH_UNAVAILABLE',
+        providerCodes.includes(code) ? code : 'AUTH_INTERNAL_ERROR');
+
+      throw Object.assign(new Error('AUTENTICACAO_INDISPONIVEL'), { status: 503 });
     }
   };
 }

@@ -6,9 +6,9 @@ const institutionId='11111111-1111-4111-8111-111111111111';
 const deliveryId='22222222-2222-4222-8222-222222222222';
 const fileId='33333333-3333-4333-8333-333333333333';
 const key=`instituicoes/${institutionId}/entregas/${deliveryId}/44444444-4444-4444-8444-444444444444.pdf`;
-const ctx={verified:true,userId:'user-1',institutionId,allowedDeliveryIds:[deliveryId]};
+const ctx={verified:true,userId:'77777777-7777-4777-8777-777777777777',institutionId,allowedDeliveryIds:[deliveryId]};
 const storage={provider:'SUPABASE_STORAGE',presignDownload:async ({key:k})=>{assert.equal(k,key);return 'https://example.invalid/signed';}};
-const record={entrega_id:deliveryId,instituicao_id:institutionId,armazenamento_provedor:'SUPABASE_STORAGE',armazenamento_chave:key};
+const record={id:fileId,entrega_id:deliveryId,instituicao_id:institutionId,armazenamento_provedor:'SUPABASE_STORAGE',armazenamento_chave:key};
 test('autoriza download somente com registro no escopo',async()=>{
  const db={findAuthorizedFile:async x=>{assert.equal(x.userId,ctx.userId);return record;}};
  const result=await prepareDownload({storage,db,ctx,institutionId,deliveryId,fileId});

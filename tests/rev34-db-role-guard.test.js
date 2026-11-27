@@ -104,3 +104,47 @@ test('role guard: valida LOGIN e NOINHERIT', () => {
   assert.match(ROLE_GUARD_SQL, /AND NOT backend\.rolinherit/);
   assert.match(ROLE_GUARD_SQL, /AND NOT api\.rolcanlogin/);
 });
+
+const malformedGuardResults = [
+  ['resultado ausente', undefined],
+  ['resultado null', null],
+  ['resultado textual', 'true'],
+  ['resultado array', Object.assign([], {
+    rows: [{ seguro: true }]
+  })],
+  ['rows ausente', {}],
+  ['rows herdado', Object.create({
+    rows: [{ seguro: true }]
+  })],
+  ['rows objeto', {
+    rows: { length: 1, 0: { seguro: true } }
+  }],
+  ['rows esparso', { rows: new Array(1) }],
+  ['registro null', { rows: [null] }],
+  ['registro textual', { rows: ['true'] }],
+  ['registro array', {
+    rows: [Object.assign([], { seguro: true })]
+  }],
+  ['seguro herdado', {
+    rows: [Object.create({ seguro: true })]
+  }]
+];
+
+for (const [name, result] of malformedGuardResults) {
+  test('role guard: rejeita ' + name, async () => {
+    let queries = 0;
+
+    await assert.rejects(
+      () => assertLeastPrivilegeSession({
+        async query(sql) {
+          queries++;
+          assert.equal(sql, ROLE_GUARD_SQL);
+          return result;
+        }
+      }),
+      { message: 'PROVIA_DB_ROLE_UNSAFE' }
+    );
+
+    assert.equal(queries, 1);
+  });
+}

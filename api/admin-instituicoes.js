@@ -1,6 +1,9 @@
 const { validateRev34Environment } = require('../src/server/rev34-environment');
+const { HOMOLOG_BRANCH_ID } = require('../src/server/rev34-profile');
 
 const { Client } = require('pg');
+const { safeErrorCode } = require('../src/server/safe-error-code');
+const { assertLeastPrivilegeSession } = require('../src/server/db-role-guard');
 const { verificarToken } = require('./_auth');
 
 module.exports = async function handler(req, res) {
@@ -17,7 +20,8 @@ module.exports = async function handler(req, res) {
   }
 
   // Bloquear ambientes fora da branch Neon homologada antes de qualquer acesso ao banco.
-  if (!validateRev34Environment().ok) {
+  const ambiente = validateRev34Environment();
+  if (!ambiente.ok || ambiente.branchId !== HOMOLOG_BRANCH_ID) {
     return res.status(503).json({ ok: false, erro: 'Ambiente de homologacao nao configurado' });
   }
 
@@ -28,16 +32,15 @@ module.exports = async function handler(req, res) {
     authId = await verificarToken(req);
   } catch (error) {
     const status =
-      error.status === 401 || error.status === 503
+      error?.status === 401 || error?.status === 503
         ? error.status
         : 503;
 
     return res.status(status).json({
       ok: false,
-      erro:
-        status === 401 || error.status === 503
-          ? error.message
-          : 'Falha na autenticação'
+      erro: status === 401
+          ? 'Nao autenticado'
+          : 'Falha na autenticacao'
     });
   }
 
@@ -67,6 +70,8 @@ module.exports = async function handler(req, res) {
     // Utilizar o perfil restrito da API
     await client.query('SET LOCAL ROLE provia_api');
 
+    await assertLeastPrivilegeSession(client);
+
     // Identidade obtida do JWT validado
     await client.query(
       `SELECT set_config(
@@ -87,7 +92,7 @@ module.exports = async function handler(req, res) {
     const adminGlobal =
       resultado.rows[0]?.admin_global === true;
 
-    
+
 
     // ETAPA 5 - Bloquear usuários não autorizados
     if (!adminGlobal) {
@@ -123,7 +128,7 @@ return res.status(200).json({
   } catch (error) {
     console.error(
       'PROVIA Admin: falha na autorização:',
-      error.name
+      safeErrorCode(error)
     );
 
     if (transacaoAberta) {

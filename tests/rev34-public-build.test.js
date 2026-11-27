@@ -26,9 +26,9 @@ function fixture(t) {
   return path.join(temp, 'dist');
 }
 
-test('public inventory contains exactly 62 unique files', () => {
-  assert.equal(PUBLIC_FILES.length, 62);
-  assert.equal(new Set(PUBLIC_FILES).size, 62);
+test('public inventory contains exactly 63 unique files', () => {
+  assert.equal(PUBLIC_FILES.length, 63);
+  assert.equal(new Set(PUBLIC_FILES).size, 63);
 });
 
 test('public inventory permits only approved frontend paths', () => {
@@ -45,7 +45,7 @@ test('public inventory permits only approved frontend paths', () => {
 test('public build preserves every approved file byte for byte', t => {
   const output = fixture(t);
 
-  assert.equal(buildPublic(root, output), 62);
+  assert.equal(buildPublic(root, output), 63);
 
   for (const file of PUBLIC_FILES) {
     assert.deepEqual(

@@ -74,7 +74,7 @@ test('REV34: translation is idempotent', () => {
 });
 
 test('REV34: identity is included in public allowlist', () => {
-    assert.equal(PUBLIC_FILES.length, 62);
+    assert.equal(PUBLIC_FILES.length, 63);
     assert.equal(
         PUBLIC_FILES.filter(
             file => file === 'js/rev34-identidade.js'

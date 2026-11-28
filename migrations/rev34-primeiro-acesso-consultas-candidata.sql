@@ -1,4 +1,5 @@
 BEGIN;
+DO $ BEGIN IF current_user <> 'neondb_owner' THEN RAISE EXCEPTION 'Proprietario de migracao invalido'; END IF; END $;
 CREATE FUNCTION provia.rev34_listar_instituicoes_cadastro()
 RETURNS TABLE(id uuid,nome varchar,sigla varchar)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $$

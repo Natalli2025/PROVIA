@@ -1,5 +1,6 @@
 -- CANDIDATA: nao executar antes de revisao e testes em homologacao.
 BEGIN;
+DO $ BEGIN IF current_user <> 'neondb_owner' THEN RAISE EXCEPTION 'Proprietario de migracao invalido'; END IF; END $;
 CREATE TABLE provia.vinculos_academicos_auditoria (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  vinculo_id uuid NOT NULL REFERENCES provia.usuario_instituicoes(id),
@@ -44,6 +45,10 @@ BEGIN
  AND perfil=v_perfil AND status='PENDENTE';
  IF NOT FOUND THEN RAISE EXCEPTION 'Vinculo ja decidido ou indisponivel' USING ERRCODE='40001'; END IF;
  IF p_decisao='APROVADO' THEN
+ IF EXISTS (SELECT 1 FROM provia.usuarios u JOIN provia.usuario_instituicoes ui ON ui.usuario_id=u.id WHERE u.id=v_alvo AND u.status='PENDENTE' AND ui.status='ATIVO' AND ui.id<>p_vinculo_id)
+ OR EXISTS (SELECT 1 FROM provia.usuarios u JOIN provia.administradores_plataforma ap ON ap.usuario_id=u.id WHERE u.id=v_alvo AND u.status='PENDENTE' AND ap.status='ATIVO')
+ OR EXISTS (SELECT 1 FROM provia.usuarios u JOIN provia.usuario_organizacoes uo ON uo.usuario_id=u.id WHERE u.id=v_alvo AND u.status='PENDENTE' AND uo.status='ATIVO') THEN
+ RAISE EXCEPTION 'Privilegios preexistentes requerem revisao' USING ERRCODE='42501'; END IF;
  UPDATE provia.usuarios SET status='ATIVO',atualizado_em=now() WHERE id=v_alvo AND status='PENDENTE';
  END IF;
  INSERT INTO provia.vinculos_academicos_auditoria(vinculo_id,ator_auth_id,decisao,justificativa)

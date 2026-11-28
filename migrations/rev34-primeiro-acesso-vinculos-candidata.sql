@@ -1,5 +1,6 @@
 -- CANDIDATA. Aplicar somente apos revisao e homologacao da migracao de identidade.
 BEGIN;
+DO $ BEGIN IF current_user <> 'neondb_owner' THEN RAISE EXCEPTION 'Proprietario de migracao invalido'; END IF; END $;
 CREATE FUNCTION provia.rev34_solicitar_vinculo(p_instituicao_id uuid,p_perfil text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER
 SET search_path TO pg_catalog, pg_temp

@@ -1,5 +1,6 @@
 -- CANDIDATA: nao aplicar em producao. Revisar proprietario e grants antes de executar.
 BEGIN;
+DO $ BEGIN IF current_user <> 'neondb_owner' THEN RAISE EXCEPTION 'Proprietario de migracao invalido'; END IF; END $;
 CREATE FUNCTION provia.rev34_registrar_usuario()
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER
 SET search_path TO pg_catalog, pg_temp
